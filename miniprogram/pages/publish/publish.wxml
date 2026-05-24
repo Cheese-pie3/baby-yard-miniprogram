@@ -1,0 +1,88 @@
+<view class="container">
+  <view class="publish-hero">
+    <view class="publish-title">记录可颂的新瞬间</view>
+    <view class="publish-sub">普通动态用于日常分享，纪念事件会长期沉淀，也可以同步到动态。</view>
+  </view>
+
+  <view class="card">
+    <view class="form-label">记录类型</view>
+    <block wx:for="{{publishTypes}}" wx:key="key">
+      <view class="option {{selectedType === item.key ? 'active' : ''}}" data-key="{{item.key}}" bindtap="chooseType">
+        <view>
+          <view class="option-title">{{item.label}}</view>
+          <view class="option-desc">{{item.desc}}</view>
+        </view>
+        <view class="check">{{selectedType === item.key ? '✓' : ''}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="card" wx:if="{{selectedType === 'milestone'}}">
+    <view class="form-label">纪念标题</view>
+    <input class="input" placeholder="例如：第一次叫妈妈" value="{{milestoneTitle}}" bindinput="onMilestoneTitleInput" />
+
+    <view class="form-label margin-top">纪念时间</view>
+    <picker mode="date" value="{{milestoneDate}}" bindchange="bindDateChange">
+      <view class="date-picker">{{milestoneDate}}</view>
+    </picker>
+  </view>
+
+  <view class="upload-card" bindtap="chooseMedia">
+    <view class="upload-icon">＋</view>
+    <view class="upload-title">上传照片 / 视频</view>
+    <view class="upload-desc">纪念事件和普通动态都支持照片 / 视频</view>
+  </view>
+
+  <view class="media-preview" wx:if="{{mediaList.length > 0}}">
+    <block wx:for="{{mediaList}}" wx:key="file_id">
+      <view class="media-item">
+        <view class="media-icon">{{item.type === 'video' ? '视频' : '照片'}}</view>
+        <view class="media-label">{{item.label}} {{index + 1}}</view>
+        <view class="media-remove" data-index="{{index}}" bindtap="removeMedia">删除</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="form-label">写一句成长记录</view>
+    <textarea class="textarea" placeholder="例如：今天可颂第一次很清楚地叫了妈妈" maxlength="200" value="{{content}}" bindinput="onInput"></textarea>
+  </view>
+
+  <view class="card">
+    <view class="form-label">谁可以看？</view>
+    <block wx:for="{{visibilityOptions}}" wx:key="key">
+      <view class="option {{selectedVisibility === item.key ? 'active' : ''}}" data-key="{{item.key}}" bindtap="chooseVisibility">
+        <view>
+          <view class="option-title">{{item.label}}</view>
+          <view class="option-desc">{{item.desc}}</view>
+        </view>
+        <view class="check">{{selectedVisibility === item.key ? '✓' : ''}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="form-label">评论设置</view>
+    <view class="comment-options">
+      <block wx:for="{{commentOptions}}" wx:key="key">
+        <view class="comment-option {{selectedComment === item.key ? 'active' : ''}}" data-key="{{item.key}}" bindtap="chooseComment">{{item.label}}</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{selectedType === 'milestone'}}">
+    <view class="sync-row">
+      <view>
+        <view class="sync-title">同步到动态时间线</view>
+        <view class="sync-desc">开启后，纪念事件也会在动态页以重点卡片展示。</view>
+      </view>
+      <switch checked="{{syncToTimeline}}" color="#D9855B" bindchange="switchSync" />
+    </view>
+  </view>
+
+  <view class="rule-card" wx:if="{{selectedType === 'milestone'}}">纪念事件会在“纪念”页按时间轴长期保存；如果同步到动态，也会出现在“动态”页并突出展示。</view>
+
+  <view class="rule-card">点赞和评论会跟随动态可见范围：谁能看到这条动态，谁就能看到对应评论。</view>
+
+  <view class="primary-btn" bindtap="submitPost">{{loading ? "发布中..." : "发布到可颂的小院"}}</view>
+</view>

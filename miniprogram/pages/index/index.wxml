@@ -1,0 +1,64 @@
+<view class="container">
+  <view class="home-hero">
+    <view class="hero-top">
+      <view class="hero-copy">
+        <view class="baby-tag">宝宝小院 · {{roleText}}端</view>
+        <view class="hero-title">{{babyName}}今天 {{days}} 天啦</view>
+        <view class="hero-sub">记录成长、照护和家人共享，一起看见宝宝每天的小变化。</view>
+      </view>
+      <view class="croissant-avatar">🥐</view>
+    </view>
+  </view>
+
+  <view wx:if="{{needJoin}}" class="elder-card">
+    <view class="elder-title">还没有加入小院</view>
+    <view class="elder-sub">父母先创建宝宝小院；家人或育儿嫂输入邀请码 1205 后，等待父母确认身份。</view>
+    <view class="join-action-row">
+      <view class="primary-btn join-btn" bindtap="goSetup">创建宝宝小院</view>
+      <view class="secondary-btn join-btn" bindtap="goJoin">输入邀请码加入</view>
+    </view>
+  </view>
+
+  <view class="summary-card">
+    <view class="summary-head"><view class="summary-title">今日总览</view><view class="summary-note">{{summaryModeText}}</view></view>
+    <view class="summary-grid">
+      <block wx:for="{{careSummary}}" wx:key="label">
+        <view class="summary-item"><view class="summary-icon">{{item.icon}}</view><view class="summary-value">{{item.value}}</view><view class="summary-label">{{item.label}}</view></view>
+      </block>
+    </view>
+  </view>
+
+  <view class="quick-grid">
+    <view class="quick-card" bindtap="goPublish"><view class="quick-icon">📝</view><view><view class="quick-title">发布动态/纪念</view><view class="quick-desc">父母决定谁能看</view></view></view>
+    <view class="quick-card" bindtap="goCare"><view class="quick-icon">🍼</view><view><view class="quick-title">照护与开支</view><view class="quick-desc">记录照护、库存、购买</view></view></view>
+    <view class="quick-card" bindtap="goFamily"><view class="quick-icon">💌</view><view><view class="quick-title">邀请家人</view><view class="quick-desc">邀请码 + 父母确认</view></view></view>
+  </view>
+
+  <view class="timeline-title"><view class="section-title">成长时间线</view><view class="timeline-tip">评论跟随动态可见范围</view></view>
+
+  <block wx:for="{{posts}}" wx:key="id">
+    <view class="post-card">
+      <view class="post-header"><view><view class="post-title"><text wx:if="{{item.isMilestone}}">重点纪念 · </text>{{item.title}}</view><view class="post-time">{{item.time}}</view></view><view class="visibility-tag">{{item.visibility}}</view></view>
+      <view wx:if="{{item.hasMedia}}" class="media-display"><view class="media-display-item"><image wx:if="{{item.isImage}}" class="media-image" mode="aspectFill" src="{{item.firstMedia.file_id}}"></image><view wx:else class="video-placeholder">视频已上传</view></view></view>
+      <view wx:else class="photo-placeholder"><view class="photo-circle">📷</view><view class="photo-title">{{babyName}}照片 / 视频</view><view class="photo-desc">成长动态照片 / 视频</view></view>
+      <view class="post-text">{{item.text}}</view>
+      <view class="post-actions">
+        <view class="action-pill like-pill {{item.liked ? 'liked' : ''}}" data-id="{{item.id}}" bindtap="toggleLike">
+          <text class="like-heart">{{item.liked ? '♥' : '♡'}}</text>
+          <text>{{item.liked ? '已赞' : '点赞'}}</text>
+          <text class="action-count">{{item.likes}}</text>
+        </view>
+        <view class="action-pill">💬 评论 {{item.commentCount}}</view>
+      </view>
+      <view wx:if="{{item.comments.length}}" class="comment-list">
+        <block wx:for="{{item.comments}}" wx:key="id" wx:for-item="comment">
+          <view class="comment-item">
+            <text class="comment-name">{{comment.nickname}}</text>
+            <text class="comment-content">：{{comment.content}}</text>
+          </view>
+        </block>
+      </view>
+      <view class="comment-input-row"><input class="comment-input" placeholder="给{{babyName}}留一句话" value="{{commentInputs[item.id]}}" data-id="{{item.id}}" bindinput="onCommentInput" /><view class="comment-send" data-id="{{item.id}}" bindtap="submitComment">发送</view></view>
+    </view>
+  </block>
+</view>

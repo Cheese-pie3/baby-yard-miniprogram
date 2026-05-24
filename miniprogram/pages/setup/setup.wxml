@@ -1,0 +1,30 @@
+<view class="container">
+  <view class="setup-hero">
+    <view class="setup-title">创建宝宝小院</view>
+    <view class="setup-sub">先为宝宝建立一个私密成长空间，再邀请家人加入。</view>
+  </view>
+
+  <view class="card">
+    <view class="form-label">宝宝昵称</view>
+    <input class="input" value="{{babyName}}" placeholder="例如：可颂" bindinput="onBabyNameInput" />
+
+    <view class="form-label margin-top">出生日期</view>
+    <picker mode="date" value="{{birthday}}" bindchange="onBirthdayChange">
+      <view class="date-picker">{{birthday}}</view>
+    </picker>
+
+    <view class="form-label margin-top">小院邀请码</view>
+    <input class="input" value="{{inviteCode}}" placeholder="例如：1205 或 KS1205" bindinput="onInviteCodeInput" />
+    <view class="tip-text">家人打开体验版后，可输入这个邀请码申请加入。</view>
+  </view>
+
+  <view class="card">
+    <view class="form-label">你是宝宝的？</view>
+    <view class="relation-row">
+      <view class="relation {{relation === '爸爸' ? 'active' : ''}}" data-relation="爸爸" bindtap="chooseRelation">爸爸</view>
+      <view class="relation {{relation === '妈妈' ? 'active' : ''}}" data-relation="妈妈" bindtap="chooseRelation">妈妈</view>
+    </view>
+  </view>
+
+  <view class="primary-btn" bindtap="createSpace">{{loading ? '创建中...' : '创建宝宝小院'}}</view>
+</view>

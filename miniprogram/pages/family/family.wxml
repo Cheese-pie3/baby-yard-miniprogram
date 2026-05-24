@@ -1,0 +1,41 @@
+<view class="container">
+  <view class="family-hero">
+    <view class="family-title">可颂的家人</view>
+    <view class="family-sub" wx:if="{{currentRole === 'parent'}}">父母可以邀请成员、确认申请和管理权限。</view>
+    <view class="family-sub" wx:elif="{{currentRole === 'caregiver'}}">育儿嫂端不管理家庭成员，只负责照护记录。</view>
+    <view class="family-sub" wx:else>家人端只显示简单成员说明，不提供权限管理。</view>
+  </view>
+
+  <view class="action-row" wx:if="{{currentRole === 'parent'}}">
+    <view class="action-card" bindtap="inviteMember"><view class="action-icon">🔗</view><view class="action-title">复制邀请码</view></view>
+    <view class="action-card" bindtap="goRequests"><view class="action-icon">✅</view><view class="action-title">加入申请</view></view>
+  </view>
+
+  <view wx:if="{{currentRole === 'parent'}}" class="invite-code-box">可颂小院邀请码：{{inviteCode || '未设置'}}</view>
+
+  <view wx:if="{{currentRole !== 'parent'}}" class="readonly-card">
+    <view class="readonly-title">当前是{{roleText}}端</view>
+    <view class="readonly-desc">你可以查看与自己相关的家庭信息，但成员邀请、分组修改和权限管理由父母完成。</view>
+  </view>
+
+  <block wx:for="{{groups}}" wx:key="name">
+    <view class="family-section">
+      <view class="group-title">{{item.name}}</view>
+      <block wx:for="{{item.members}}" wx:key="name" wx:for-item="member">
+        <view class="member-card">
+          <view class="avatar">{{member.avatar}}</view>
+          <view class="member-info">
+            <view class="member-name">{{member.name}}</view>
+            <view class="member-desc">{{member.role}} · {{member.desc}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <view class="privacy-card">
+    <view class="privacy-title">点赞评论规则</view>
+    <view class="privacy-text">谁能看到这条动态，谁就能看到这条动态下的点赞和评论；父母作为管理员可查看全部并删除不合适评论。</view>
+  </view>
+</view>
+

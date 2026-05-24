@@ -1,0 +1,61 @@
+page {
+  background: #FFF9F1;
+  color: #4A3A32;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+}
+.container {
+  min-height: 100vh;
+  padding: 24rpx;
+  box-sizing: border-box;
+}
+.card {
+  background: #FFFFFF;
+  border-radius: 36rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 12rpx 34rpx rgba(139, 92, 55, 0.08);
+  border: 2rpx solid rgba(255, 232, 207, 0.8);
+}
+.section-title {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #4A3A32;
+  margin-bottom: 18rpx;
+}
+.sub-text {
+  font-size: 26rpx;
+  color: #8D7B6E;
+  line-height: 1.65;
+}
+.primary-btn {
+  height: 92rpx;
+  border-radius: 46rpx;
+  background: linear-gradient(135deg, #F2A66F, #FFD089);
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 22rpx rgba(242, 166, 111, 0.25);
+}
+.secondary-btn {
+  height: 82rpx;
+  border-radius: 42rpx;
+  background: #FFF0E2;
+  color: #D9855B;
+  font-size: 28rpx;
+  font-weight: 850;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cream-tag {
+  display: inline-flex;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: #FFF0E2;
+  color: #D9855B;
+  font-size: 22rpx;
+  font-weight: 850;
+}

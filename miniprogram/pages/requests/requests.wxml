@@ -1,0 +1,41 @@
+<view class="container">
+  <view class="request-hero">
+    <view class="request-title">加入申请</view>
+    <view class="request-sub">成员提交身份卡后，需要父母确认；父母可以修改最终角色和所属家庭。</view>
+  </view>
+
+  <block wx:for="{{requests}}" wx:key="id">
+    <view class="request-card">
+      <view class="request-head">
+        <view>
+          <view class="request-name">{{item.name}}</view>
+          <view class="request-desc">申请成为可颂的{{item.relation}} · {{item.time}}</view>
+          <view class="request-desc">申请权限：{{item.role_text}}</view>
+          <view class="request-desc">最终权限：{{item.final_role_text}} · {{item.side_text}}</view>
+        </view>
+        <view class="status-tag">{{item.status}}</view>
+      </view>
+
+      <view class="small-label">最终角色</view>
+      <view class="role-select">
+        <block wx:for="{{roleOptions}}" wx:key="key" wx:for-item="role">
+          <view class="role-btn {{item.final_role === role.key ? 'active' : ''}}" data-id="{{item.id}}" data-role="{{role.key}}" bindtap="chooseRole">{{role.label}}</view>
+        </block>
+      </view>
+
+      <view class="small-label">所属家庭 / 分组</view>
+      <view class="side-select">
+        <block wx:for="{{sideOptions}}" wx:key="key" wx:for-item="side">
+          <view class="side-btn {{item.final_side === side.key ? 'active' : ''}}" data-id="{{item.id}}" data-side="{{side.key}}" bindtap="chooseSide">{{side.label}}</view>
+        </block>
+      </view>
+
+      <view class="request-actions">
+        <view class="approve-btn" data-id="{{item.id}}" bindtap="approve">同意</view>
+        <view class="reject-btn" data-id="{{item.id}}" bindtap="reject">拒绝</view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:if="{{requests.length === 0}}" class="empty-request">暂时没有待确认的加入申请。</view>
+</view>

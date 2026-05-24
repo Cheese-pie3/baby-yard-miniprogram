@@ -1,0 +1,49 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/setup/setup",
+    "pages/publish/publish",
+    "pages/milestone/milestone",
+    "pages/care/care",
+    "pages/family/family",
+    "pages/profile/profile",
+    "pages/join/join",
+    "pages/requests/requests"
+  ],
+  "window": {
+    "navigationBarTitleText": "\u5b9d\u5b9d\u5c0f\u9662",
+    "navigationBarBackgroundColor": "#FFF9F1",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF9F1"
+  },
+  "tabBar": {
+    "color": "#9A8B7F",
+    "selectedColor": "#D9855B",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "\u52a8\u6001"
+      },
+      {
+        "pagePath": "pages/milestone/milestone",
+        "text": "\u7eaa\u5ff5"
+      },
+      {
+        "pagePath": "pages/care/care",
+        "text": "\u7167\u62a4"
+      },
+      {
+        "pagePath": "pages/family/family",
+        "text": "\u5bb6\u4eba"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "\u5b9d\u5b9d"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

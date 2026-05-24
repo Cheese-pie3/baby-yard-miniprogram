@@ -1,0 +1,33 @@
+<view class="container">
+  <view class="hero">
+    <view class="hero-copy">
+      <view class="hero-title">可颂的纪念册</view>
+      <view class="hero-sub">照片、视频、文字和纪念时间都会在这里长期沉淀。</view>
+    </view>
+    <view class="page-hero-icon">🎞️</view>
+  </view>
+
+  <view class="primary-btn" bindtap="addMilestone">记录新的纪念</view>
+
+  <view class="timeline">
+    <block wx:for="{{milestones}}" wx:key="id">
+      <view class="milestone-card {{item.done ? 'done' : ''}} {{item.isDemo ? 'demo' : ''}}">
+        <view class="line-dot">{{item.icon}}</view>
+        <view class="milestone-content">
+          <view class="milestone-head">
+            <view class="milestone-title">{{item.title}}</view>
+            <view class="status-tag">{{item.status}}</view>
+          </view>
+          <view class="milestone-date">{{item.date}} · {{item.visibility}}</view>
+
+          <view wx:if="{{item.mediaType !== 'none'}}" class="media-box">
+            <view class="media-box-icon">{{item.mediaType === 'video' ? '视频' : '照片'}}</view>
+            <view>{{item.mediaType === 'video' ? '纪念视频封面' : '纪念照片'}}</view>
+          </view>
+
+          <view class="milestone-desc">{{item.desc}}</view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

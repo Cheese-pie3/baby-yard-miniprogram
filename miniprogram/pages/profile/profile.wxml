@@ -1,0 +1,21 @@
+<view class="container">
+  <view class="profile-hero">
+    <view class="profile-avatar-wrap" bindtap="chooseAvatar">
+      <image wx:if="{{avatarUrl}}" class="avatar-image" mode="aspectFill" src="{{avatarUrl}}"></image>
+      <view wx:else class="avatar-large">👶</view>
+      <view class="avatar-edit">更换</view>
+    </view>
+    <view class="profile-main">
+      <view class="profile-kicker">宝宝小院</view>
+      <view class="profile-title">{{babyName}}</view>
+      <view class="profile-sub">出生日期：{{birthday}}</view>
+      <view class="profile-days">今天第 {{days}} 天 · {{role}}</view>
+    </view>
+  </view>
+
+  <view class="invite-card">
+    <view class="invite-title">小院邀请码</view>
+    <view class="invite-code">{{inviteCode}}</view>
+    <view class="primary-btn" bindtap="copyInviteCode">复制邀请码</view>
+  </view>
+</view>

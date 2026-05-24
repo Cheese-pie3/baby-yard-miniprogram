@@ -1,0 +1,70 @@
+.request-hero { background: linear-gradient(145deg, #FFF1DD, #FFE4C6); border-radius: 38rpx; padding: 34rpx; margin-bottom: 24rpx; border: 2rpx solid #FFE5CA; }
+.request-title { font-size: 42rpx; font-weight: 950; color: #4A3A32; }
+.request-sub { margin-top: 12rpx; font-size: 26rpx; color: #8D6F5A; line-height: 1.6; }
+.request-card { background: #FFFFFF; border-radius: 34rpx; padding: 28rpx; margin-bottom: 20rpx; box-shadow: 0 10rpx 28rpx rgba(139,92,55,.08); }
+.request-head { display: flex; justify-content: space-between; gap: 18rpx; align-items: flex-start; }
+.request-name { font-size: 32rpx; font-weight: 950; color: #4A3A32; }
+.request-desc { margin-top: 8rpx; font-size: 25rpx; color: #8D7B6E; line-height: 1.5; }
+.status-tag { flex-shrink: 0; background: #FFF0E2; color: #D9855B; border-radius: 999rpx; padding: 8rpx 14rpx; font-size: 22rpx; font-weight: 850; }
+.request-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; margin-top: 24rpx; }
+.approve-btn, .reject-btn { height: 76rpx; border-radius: 38rpx; display: flex; align-items: center; justify-content: center; font-size: 28rpx; font-weight: 950; }
+.approve-btn { background: #F2A66F; color: #FFFFFF; }
+.reject-btn { background: #FFF0E2; color: #9A8B7F; }
+.side-select {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+.side-btn {
+  height: 66rpx;
+  border-radius: 33rpx;
+  background: #FFF9F1;
+  color: #8D7B6E;
+  font-size: 24rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.side-btn.active {
+  background: #F2A66F;
+  color: #FFFFFF;
+}
+
+.small-label {
+  margin-top: 20rpx;
+  margin-bottom: 12rpx;
+  color: #8D7B6E;
+  font-size: 24rpx;
+  font-weight: 900;
+}
+.role-select {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12rpx;
+}
+.role-btn {
+  min-height: 64rpx;
+  border-radius: 32rpx;
+  background: #FFF9F1;
+  color: #8D7B6E;
+  font-size: 23rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.role-btn.active {
+  background: #F2A66F;
+  color: #FFFFFF;
+}
+.empty-request {
+  background: #FFFFFF;
+  border-radius: 30rpx;
+  padding: 30rpx;
+  color: #8D7B6E;
+  font-size: 27rpx;
+  text-align: center;
+}

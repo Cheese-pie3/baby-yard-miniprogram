@@ -1,0 +1,213 @@
+<view class="container">
+  <view class="care-hero">
+    <view>
+      <view class="hero-title">今日照护与活动</view>
+      <view class="hero-sub" wx:if="{{currentRole === 'parent'}}">父母可查看照护、库存和开支。</view>
+      <view class="hero-sub" wx:elif="{{currentRole === 'caregiver'}}">育儿嫂可记录照护和库存，默认不看开支。</view>
+      <view class="hero-sub" wx:else>家人端不展示照护记录。</view>
+    </view>
+    <view class="care-icon">🍼</view>
+  </view>
+
+  <view wx:if="{{currentRole === 'family'}}" class="permission-card">
+    <view class="permission-title">照护记录仅父母和育儿嫂可见</view>
+    <view class="permission-desc">你可以回到动态或纪念页，查看父母展示的可颂照片、视频和重要时刻。</view>
+  </view>
+
+  <block wx:if="{{currentRole !== 'family'}}">
+    <view wx:if="{{canViewExpense}}" class="month-switch-card">
+      <view class="month-title">{{selectedMonthLabel}}开支</view>
+      <view class="month-actions">
+        <view class="month-btn {{monthNavState === 'prev' ? 'active' : ''}}" bindtap="prevMonth">上个月</view>
+        <view class="month-btn center {{monthNavState === 'current' ? 'active' : ''}}" bindtap="backToCurrentMonth">回到本月</view>
+        <view class="month-btn {{monthNavState === 'next' ? 'active' : ''}}" bindtap="nextMonth">下个月</view>
+      </view>
+      <view class="month-tip">历史购买记录会长期保留，因此可以随时查看上个月或更早月份。</view>
+    </view>
+
+    <view wx:if="{{canViewExpense}}" class="finance-overview">
+      <view class="finance-card">
+        <view class="finance-label">{{selectedMonthLabel}}购买开支</view>
+        <view class="finance-value">¥{{monthExpense}}</view>
+      </view>
+      <view class="finance-card">
+        <view class="finance-label">当前库存估值</view>
+        <view class="finance-value">¥{{stockValue}}</view>
+      </view>
+      <view class="finance-card">
+        <view class="finance-label">{{selectedMonthLabel}}购买记录</view>
+        <view class="finance-value">{{purchaseCount}} 笔</view>
+      </view>
+    </view>
+
+    <view wx:if="{{canViewExpense}}" class="expense-summary">
+      <view class="summary-title">{{selectedMonthLabel}}按物品汇总</view>
+      <block wx:for="{{expenseByItem}}" wx:key="name">
+        <view class="summary-row">
+          <view>{{item.name}}</view>
+          <view>¥{{item.amount}}</view>
+        </view>
+      </block>
+      <view wx:if="{{expenseByItem.length === 0}}" class="empty-month">这个月暂时没有购买记录</view>
+    </view>
+
+    <view class="section-title">快捷记录</view>
+    <view class="care-grid">
+      <block wx:for="{{careTypes}}" wx:key="name">
+        <view class="care-type" data-name="{{item.name}}" bindtap="openCareForm">
+          <view class="care-type-icon">{{item.icon}}</view>
+          <view class="care-type-name">{{item.name}}</view>
+          <view class="care-type-desc">{{item.desc}}</view>
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{canViewExpense}}" class="expense-card">
+      <view>
+        <view class="expense-title">本月购买开支</view>
+        <view class="expense-desc">来自购买记录，不直接由库存数量计算；仅父母可见。</view>
+      </view>
+      <view class="expense-num">¥{{monthExpense}}</view>
+    </view>
+
+    <view class="section-head">
+      <view class="section-title">库存管理</view>
+      <view class="head-action" bindtap="openSupplyForm">＋添加</view>
+    </view>
+    <block wx:for="{{supplies}}" wx:key="id">
+      <view class="supply-card {{item.isDemo ? 'demo' : ''}}" data-name="{{item.name}}" bindtap="openSupplyForm">
+        <view class="supply-icon">{{item.icon}}</view>
+        <view class="supply-main">
+          <view class="supply-head">
+            <view class="supply-name">{{item.name}}</view>
+            <view class="supply-status">{{item.status}}</view>
+            <view wx:if="{{!item.isDemo}}" class="delete-btn" data-id="{{item.id}}" catchtap="deleteSupply">删除</view>
+          </view>
+          <view class="supply-meta">库存：{{item.stock}} · {{item.days}}</view>
+          <view wx:if="{{canViewExpense}}" class="supply-meta">单价：¥{{item.unitPrice}} · 库存金额：¥{{item.stockValue}}</view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:if="{{canViewExpense}}" class="section-head">
+      <view class="section-title">购买记录</view>
+      <view class="head-action" bindtap="openPurchaseForm">＋新增</view>
+    </view>
+    <view wx:if="{{canViewExpense && visiblePurchaseRecords.length === 0}}" class="empty-month">暂无购买记录，点击右上角新增后会显示在这里。</view>
+    <block wx:for="{{visiblePurchaseRecords}}" wx:key="id">
+      <view wx:if="{{canViewExpense}}" class="purchase-card">
+        <view class="purchase-icon">{{item.icon}}</view>
+        <view class="purchase-main">
+          <view class="purchase-title">{{item.item}} · {{item.amount}}</view>
+          <view class="purchase-desc">{{item.dateLabel}} · 购买人：{{item.buyer}}</view>
+        </view>
+        <view class="purchase-side">
+          <view class="purchase-price">{{item.price}}</view>
+          <view class="delete-btn" data-id="{{item.id}}" catchtap="deletePurchaseRecord">删除</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="section-title">今天的照护记录</view>
+    <view wx:if="{{records.length === 0}}" class="empty-month">暂无照护记录，使用上方快捷记录后会显示在这里。</view>
+    <block wx:for="{{records}}" wx:key="id">
+      <view class="record-card">
+        <view class="record-time">{{item.time}}</view>
+        <view class="record-icon">{{item.icon}}</view>
+        <view class="record-main">
+          <view class="record-type">{{item.type}} · {{item.detail}}</view>
+          <view class="record-detail">记录人：{{item.recorder}} · 记录时间：{{item.createdAt}}</view>
+        </view>
+        <view class="delete-btn" data-id="{{item.id}}" catchtap="deleteCareRecord">删除</view>
+      </view>
+    </block>
+  </block>
+
+  <view wx:if="{{careFormVisible}}" class="modal-mask">
+    <view class="modal-card">
+      <view class="modal-title">{{activeFormConfig.title}}</view>
+      <block wx:for="{{activeFormConfig.fields}}" wx:key="key">
+        <view class="form-label">{{item.label}}</view>
+        <textarea wx:if="{{item.textarea}}" class="textarea" placeholder="{{item.placeholder}}" value="{{dynamicForm[item.key]}}" data-field="{{item.key}}" bindinput="onDynamicInput"></textarea>
+        <view wx:if="{{!item.textarea}}" class="input-with-unit">
+          <input class="input flex-input" placeholder="{{item.placeholder}}" value="{{dynamicForm[item.key]}}" data-field="{{item.key}}" bindinput="onDynamicInput" />
+          <view wx:if="{{item.unit}}" class="unit-label">{{item.unit}}</view>
+        </view>
+      </block>
+      <view class="modal-actions">
+        <view class="cancel-btn" bindtap="closeCareForm">取消</view>
+        <view class="save-btn" bindtap="saveCareRecord">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{customTypeVisible}}" class="modal-mask">
+    <view class="modal-card">
+      <view class="modal-title">自定义记录类型</view>
+      <view class="form-label">名称</view>
+      <input class="input" placeholder="例如：游泳 / 早教课" value="{{customCareType.name}}" data-field="name" bindinput="onCustomTypeInput" />
+      <view class="form-label">图标</view>
+      <input class="input" placeholder="例如：⭐" value="{{customCareType.icon}}" data-field="icon" bindinput="onCustomTypeInput" />
+      <view class="form-label">默认单位</view>
+      <input class="input" placeholder="例如：分钟" value="{{customCareType.unit}}" data-field="unit" bindinput="onCustomTypeInput" />
+      <view class="modal-actions">
+        <view class="cancel-btn" bindtap="closeCustomType">取消</view>
+        <view class="save-btn" bindtap="saveCustomType">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{supplyFormVisible}}" class="modal-mask">
+    <view class="modal-card">
+      <view class="modal-title">库存管理</view>
+      <view class="form-label">物品名称</view>
+      <input class="input" value="{{supplyForm.name}}" data-field="name" bindinput="onSupplyInput" />
+      <view class="form-label">图标</view>
+      <input class="input" value="{{supplyForm.icon}}" data-field="icon" bindinput="onSupplyInput" />
+      <view class="form-label">剩余数量</view>
+      <input class="input" type="digit" value="{{supplyForm.quantity}}" data-field="quantity" bindinput="onSupplyInput" />
+      <view class="form-label">单位</view>
+      <input class="input" value="{{supplyForm.unit}}" data-field="unit" bindinput="onSupplyInput" />
+      <view class="form-label">单价</view>
+      <input class="input" type="digit" value="{{supplyForm.unitPrice}}" data-field="unitPrice" bindinput="onSupplyInput" />
+      <view class="form-label">库存金额</view>
+      <input class="input" type="digit" value="{{supplyForm.stockValue}}" data-field="stockValue" bindinput="onSupplyInput" />
+      <view class="form-label">预计可用天数</view>
+      <input class="input" type="number" value="{{supplyForm.estimatedDays}}" data-field="estimatedDays" bindinput="onSupplyInput" />
+      <view class="form-label">状态</view>
+      <input class="input" value="{{supplyForm.status}}" data-field="status" bindinput="onSupplyInput" />
+      <view class="modal-actions">
+        <view class="cancel-btn" bindtap="closeSupplyForm">取消</view>
+        <view class="save-btn" bindtap="saveSupply">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{purchaseFormVisible}}" class="modal-mask">
+    <view class="modal-card">
+      <view class="modal-title">新增购买记录</view>
+      <view class="form-label">物品名称</view>
+      <input class="input" value="{{purchaseForm.itemName}}" data-field="itemName" bindinput="onPurchaseInput" />
+      <view class="form-label">数量</view>
+      <input class="input" type="digit" value="{{purchaseForm.quantity}}" data-field="quantity" bindinput="onPurchaseInput" />
+      <view class="form-label">单位</view>
+      <input class="input" value="{{purchaseForm.unit}}" data-field="unit" bindinput="onPurchaseInput" />
+      <view class="form-label">单价</view>
+      <input class="input" type="digit" value="{{purchaseForm.unitPrice}}" data-field="unitPrice" bindinput="onPurchaseInput" />
+      <view class="form-label">总价</view>
+      <input class="input" type="digit" value="{{purchaseForm.totalPrice}}" data-field="totalPrice" bindinput="onPurchaseInput" />
+      <view class="form-label">购买日期</view>
+      <input class="input" value="{{purchaseForm.purchaseDate}}" data-field="purchaseDate" bindinput="onPurchaseInput" />
+      <view class="form-label">购买人</view>
+      <input class="input" value="{{purchaseForm.buyerName}}" data-field="buyerName" bindinput="onPurchaseInput" />
+      <view class="form-label">备注</view>
+      <textarea class="textarea" value="{{purchaseForm.note}}" data-field="note" bindinput="onPurchaseInput"></textarea>
+      <view class="modal-actions">
+        <view class="cancel-btn" bindtap="closePurchaseForm">取消</view>
+        <view class="save-btn" bindtap="savePurchaseRecord">保存</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+

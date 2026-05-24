@@ -1,0 +1,61 @@
+<view class="container">
+  <view class="join-hero">
+    <view class="join-title">你是可颂的谁？</view>
+    <view class="join-sub">先输入父母给你的邀请码，再选择身份提交申请。</view>
+  </view>
+
+  <view class="card">
+    <view class="form-label">宝宝小院邀请码</view>
+    <input class="custom-input" placeholder="例如：1205 或 KS1205" value="{{inviteCode}}" bindinput="onInviteCodeInput" />
+    <view class="confirm-code-btn" bindtap="findSpaceByCode">确认邀请码</view>
+    <view wx:if="{{foundBabyName}}" class="found-space">已找到：{{foundBabyName}}的小院</view>
+  </view>
+
+  <view class="relation-grid">
+    <block wx:for="{{relations}}" wx:key="key">
+      <view class="relation-item {{selected.key === item.key ? 'active' : ''}}" data-key="{{item.key}}" bindtap="selectRelation">
+        <view class="relation-label">{{item.label}}</view>
+        <view class="relation-type">{{item.type}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="card">
+    <view class="form-label">也可以自己填写</view>
+    <input class="custom-input" placeholder="例如：叔叔、太姥姥、干妈" value="{{customRelation}}" bindinput="onCustomInput" />
+  </view>
+
+  <view class="card">
+    <view class="form-label">所属家庭</view>
+    <view class="side-grid">
+      <block wx:for="{{sideOptions}}" wx:key="key">
+        <view class="side-item {{selectedSide === item.key ? 'active' : ''}}" data-side="{{item.key}}" bindtap="chooseSide">{{item.label}}</view>
+      </block>
+    </view>
+    <view class="side-tip">系统建议：{{selected.suggested_side_text}}。父母确认时仍可修改。</view>
+  </view>
+
+  <view class="identity-card">
+    <view class="identity-title">我是可颂的{{selected.label}}</view>
+    <view class="identity-role">{{selected.type}} · {{selected.suggested_side_text}}</view>
+    <view class="identity-role">申请权限：{{selected.role_requested === 'parent' ? '父母管理员' : selected.role_requested === 'caregiver' ? '育儿嫂' : '家人'}}</view>
+
+    <view class="identity-section">
+      <view class="identity-label">可以看到 / 操作</view>
+      <view class="identity-text" wx:if="{{selected.role_requested === 'parent'}}">可发布动态/纪念，查看照护、库存、开支，并审批成员。</view>
+      <view class="identity-text" wx:elif="{{selected.role_requested === 'caregiver'}}">可记录喝奶、睡眠、排便、库存和活动。</view>
+      <view class="identity-text" wx:else>可看父母展示的动态、纪念、点赞评论。</view>
+    </view>
+
+    <view class="identity-section">
+      <view class="identity-label">默认不可见</view>
+      <view class="identity-text" wx:if="{{selected.role_requested === 'parent'}}">父母确认后拥有完整权限，请仅授予真实父母。</view>
+      <view class="identity-text" wx:elif="{{selected.role_requested === 'caregiver'}}">默认不可看家庭评论和月度开支。</view>
+      <view class="identity-text" wx:else>不可看照护记录、库存和开支。</view>
+    </view>
+
+    <view class="pending-note">提交后需要父母确认，确认前不能查看小院内容。</view>
+  </view>
+
+  <view class="primary-btn" bindtap="confirmJoin">提交加入申请</view>
+</view>
