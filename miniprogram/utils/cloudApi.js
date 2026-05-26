@@ -9,8 +9,10 @@ function login() { return call('login') }
 function getMyRole(payload = {}) { return call('getMyRole', payload) }
 
 function createSpace(payload) { return call('createSpace', payload) }
+function updateSpace(payload) { return call('updateSpace', payload) }
 function getCurrentSpace(payload) { return call('getCurrentSpace', payload) }
 function findSpaceByInviteCode(payload) { return call('findSpaceByInviteCode', payload) }
+function getTempFileURL(payload) { return call('getTempFileURL', payload) }
 
 function createPost(payload) { return call('createPost', payload) }
 function listPosts(payload) { return call('listPosts', payload) }
@@ -21,6 +23,7 @@ function toggleLike(payload) { return call('toggleLike', payload) }
 function submitJoinRequest(payload) { return call('submitJoinRequest', payload) }
 function listJoinRequests(payload) { return call('listJoinRequests', payload) }
 function reviewJoinRequest(payload) { return call('reviewJoinRequest', payload) }
+function listMembers(payload) { return call('listMembers', payload) }
 
 function createCareRecord(payload) { return call('createCareRecord', payload) }
 function listCareRecords(payload) { return call('listCareRecords', payload) }
@@ -38,8 +41,10 @@ module.exports = {
   login,
   getMyRole,
   createSpace,
+  updateSpace,
   getCurrentSpace,
   findSpaceByInviteCode,
+  getTempFileURL,
   createPost,
   listPosts,
   createComment,
@@ -47,6 +52,7 @@ module.exports = {
   submitJoinRequest,
   listJoinRequests,
   reviewJoinRequest,
+  listMembers,
   createCareRecord,
   listCareRecords,
   deleteCareRecord,

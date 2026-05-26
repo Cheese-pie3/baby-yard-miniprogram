@@ -9,7 +9,7 @@
       <view class="request-head">
         <view>
           <view class="request-name">{{item.name}}</view>
-          <view class="request-desc">申请成为可颂的{{item.relation}} · {{item.time}}</view>
+          <view class="request-desc">申请成为{{babyName}}的{{item.relation}} · {{item.time}}</view>
           <view class="request-desc">申请权限：{{item.role_text}}</view>
           <view class="request-desc">最终权限：{{item.final_role_text}} · {{item.side_text}}</view>
         </view>

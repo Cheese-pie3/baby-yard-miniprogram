@@ -1,11 +1,12 @@
 App({
   globalData: {
-    babyName: '可颂',
+    babyName: '宝宝',
     babyBirthday: '2025-12-05',
-    currentRole: 'parent',
-    currentSide: 'both',
+    avatarText: '👶',
+    currentRole: 'visitor',
+    currentSide: 'none',
     currentRelation: '',
-    roleText: '父母',
+    roleText: '访客',
     envId: 'cloud1-d7gq72rjv1d435283',
     user: null,
     currentSpaceId: '',

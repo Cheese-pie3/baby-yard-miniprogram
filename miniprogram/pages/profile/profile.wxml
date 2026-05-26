@@ -7,9 +7,10 @@
     </view>
     <view class="profile-main">
       <view class="profile-kicker">宝宝小院</view>
-      <view class="profile-title">{{babyName}}</view>
+      <view class="profile-title"><text class="profile-title-icon">{{avatarText}}</text>{{babyName}}</view>
       <view class="profile-sub">出生日期：{{birthday}}</view>
       <view class="profile-days">今天第 {{days}} 天 · {{role}}</view>
+      <view wx:if="{{currentRole === 'parent'}}" class="edit-profile-btn" bindtap="openEditProfile">编辑资料</view>
     </view>
   </view>
 
@@ -17,5 +18,26 @@
     <view class="invite-title">小院邀请码</view>
     <view class="invite-code">{{inviteCode}}</view>
     <view class="primary-btn" bindtap="copyInviteCode">复制邀请码</view>
+  </view>
+
+  <view wx:if="{{editVisible}}" class="modal-mask">
+    <view class="modal-card">
+      <view class="modal-title">宝宝资料</view>
+      <view class="form-label">宝宝名字</view>
+      <input class="input" placeholder="请输入宝宝名字" value="{{editForm.babyName}}" bindinput="onEditNameInput" />
+
+      <view class="form-label margin-top">小院图标</view>
+      <input class="input avatar-text-input" maxlength="4" placeholder="例如：👶、🍼、🌸" value="{{editForm.avatarText}}" bindinput="onAvatarTextInput" />
+
+      <view class="form-label margin-top">出生日期</view>
+      <picker mode="date" value="{{editForm.birthday}}" bindchange="onBirthdayChange">
+        <view class="date-picker">{{editForm.birthday || '选择生日'}}</view>
+      </picker>
+
+      <view class="modal-actions">
+        <view class="cancel-btn" bindtap="closeEditProfile">取消</view>
+        <view class="save-btn" bindtap="saveProfile">{{savingProfile ? '保存中...' : '保存'}}</view>
+      </view>
+    </view>
   </view>
 </view>

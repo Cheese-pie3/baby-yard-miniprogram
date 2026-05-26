@@ -12,23 +12,6 @@ function calcDays(birthday) {
   return Math.max(0, Math.floor((now - birth) / (1000 * 60 * 60 * 24)) + 1)
 }
 
-function demoPost() {
-  return {
-    id: 'demo_home_1',
-    title: '欢迎来到可颂的小院',
-    time: '刚刚',
-    visibility: '双方家庭可见',
-    text: '这里会展示宝宝的成长动态、纪念事件、照片和家人的互动。',
-    likes: 0,
-    liked: false,
-    likeText: '🤍 点赞',
-    commentCount: 0,
-    comments: [],
-    hasMedia: false,
-    isMilestone: false
-  }
-}
-
 function formatComment(item) {
   return {
     id: item._id || item.id || `${Date.now()}`,
@@ -40,22 +23,22 @@ function formatComment(item) {
 
 Page({
   data: {
-    babyName: '可颂',
+    babyName: '宝宝',
+    avatarText: '👶',
     days: 0,
     currentRole: 'parent',
     roleText: '父母',
     currentRelation: '',
     needJoin: false,
-    summaryModeText: '示例数据',
-    careSummary: [
-      { icon: '🍼', label: '喝奶', value: '2 次', isDemo: true },
-      { icon: '😴', label: '睡眠', value: '3.5 小时', isDemo: true },
-      { icon: '🧸', label: '出去玩', value: '1 次', isDemo: true },
-      { icon: '🧷', label: '尿不湿', value: '剩 34 片', isDemo: true }
-    ],
-    posts: [demoPost()],
+    summaryModeText: '暂无今日数据',
+    careSummary: [],
+    posts: [],
+    isPostsEmpty: false,
+    pendingRequestCount: 0,
     commentInputs: {}
   },
+
+  refreshTimer: null,
 
   onLoad(options) {
     if (options && options.space_id) {
@@ -70,13 +53,45 @@ Page({
       this.loadCurrentSpace()
       this.loadPosts()
       this.loadCareSummary()
+      this.loadPendingRequests()
     })
+    this.startAutoRefresh()
+  },
+
+  onHide() {
+    this.stopAutoRefresh()
+  },
+
+  onUnload() {
+    this.stopAutoRefresh()
+  },
+
+  onPullDownRefresh() {
+    Promise.all([this.loadPosts(), this.loadCareSummary()]).finally(() => wx.stopPullDownRefresh())
+  },
+
+  startAutoRefresh() {
+    this.stopAutoRefresh()
+    this.refreshTimer = setInterval(() => {
+      if (!this.data.needJoin) {
+        this.loadPosts(true)
+        this.loadPendingRequests(true)
+      }
+    }, 5000)
+  },
+
+  stopAutoRefresh() {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer)
+      this.refreshTimer = null
+    }
   },
 
   loadLocalBasics() {
     const birthday = app.globalData.babyBirthday || '2025-12-05'
     this.setData({
-      babyName: app.globalData.babyName || '可颂',
+      babyName: app.globalData.babyName || '宝宝',
+      avatarText: app.globalData.avatarText || '👶',
       roleText: app.globalData.roleText || '父母',
       currentRelation: app.globalData.currentRelation || '',
       days: calcDays(birthday)
@@ -90,10 +105,11 @@ Page({
       if (!res.ok || !res.space) return
       const space = res.space
       const birthday = space.birthday || space.baby_birthday || ''
-      app.globalData.babyName = space.baby_name || '可颂'
+      app.globalData.babyName = space.baby_name || '宝宝'
       app.globalData.babyBirthday = birthday
+      app.globalData.avatarText = space.avatar_text || '👶'
       app.globalData.currentSpace = space
-      this.setData({ babyName: app.globalData.babyName, days: calcDays(birthday) })
+      this.setData({ babyName: app.globalData.babyName, avatarText: app.globalData.avatarText, days: calcDays(birthday) })
     }).catch(err => console.warn('load space failed', err))
   },
 
@@ -131,19 +147,10 @@ Page({
     return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()
   },
 
-  demoCareSummary() {
-    return [
-      { icon: '🍼', label: '喝奶', value: '2 次', isDemo: true },
-      { icon: '😴', label: '睡眠', value: '3.5 小时', isDemo: true },
-      { icon: '🧸', label: '出去玩', value: '1 次', isDemo: true },
-      { icon: '🧷', label: '尿不湿', value: '剩 34 片', isDemo: true }
-    ]
-  },
-
   loadCareSummary() {
     const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
     if (!spaceId || (this.data.currentRole !== 'parent' && this.data.currentRole !== 'caregiver')) {
-      this.setData({ careSummary: this.demoCareSummary(), summaryModeText: '示例数据' })
+      this.setData({ careSummary: [], summaryModeText: '暂无今日数据' })
       return
     }
     Promise.all([
@@ -154,7 +161,7 @@ Page({
       const supplies = supplyRes.ok ? (supplyRes.supplies || []) : []
       const today = records.filter(item => this.isToday(item.recorded_at || item.created_at))
       if (!today.length && !supplies.length) {
-        this.setData({ careSummary: this.demoCareSummary(), summaryModeText: '示例数据' })
+        this.setData({ careSummary: [], summaryModeText: '暂无今日数据' })
         return
       }
       const count = keyword => today.filter(item => String(item.type || '').indexOf(keyword) >= 0).length
@@ -178,7 +185,7 @@ Page({
     const liked = !!item.liked
     return {
       id: item._id || item.id,
-      title: item.title || '可颂的新动态',
+      title: item.title || `${this.data.babyName}的新动态`,
       time: item.created_at_text || item.time || '刚刚',
       visibility: item.visibility_text || item.visibility || '双方家庭可见',
       text: item.content || item.text || '',
@@ -188,20 +195,52 @@ Page({
       comments: (item.comments || []).map(formatComment),
       commentCount: (item.comments || []).length,
       hasMedia: media.length > 0,
+      media,
       firstMedia,
       isImage: firstMedia && firstMedia.type === 'image',
+      isVideo: firstMedia && firstMedia.type === 'video',
+      mediaUrl: firstMedia && (firstMedia.url || firstMedia.file_id),
+      coverUrl: firstMedia && (firstMedia.cover_url || firstMedia.cover || firstMedia.url || firstMedia.file_id),
       isMilestone: item.type === 'milestone'
     }
   },
 
-  loadPosts() {
+  loadPosts(silent = false) {
     const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
-    if (!spaceId) { this.setData({ posts: [demoPost()] }); return }
-    cloudApi.listPosts({ space_id: spaceId, onlyTimeline: true }).then(res => {
+    if (!spaceId) {
+      this.setData({ posts: [], isPostsEmpty: true })
+      return Promise.resolve()
+    }
+    return cloudApi.listPosts({ space_id: spaceId, onlyTimeline: true }).then(res => {
       if (!res.ok) return
       const posts = (res.posts || []).map(item => this.normalizePost(item))
-      this.setData({ posts: posts.length ? posts : [demoPost()] })
-    }).catch(err => console.warn('load posts failed', err))
+      this.setData({ posts, isPostsEmpty: posts.length === 0 })
+    }).catch(err => {
+      if (!silent) console.warn('load posts failed', err)
+    })
+  },
+
+  loadPendingRequests(silent = false) {
+    const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
+    if (!spaceId || this.data.currentRole !== 'parent') {
+      this.setPendingRequestCount(0)
+      return Promise.resolve()
+    }
+    return cloudApi.listJoinRequests({ space_id: spaceId }).then(res => {
+      const count = res && res.ok ? (res.requests || []).length : 0
+      this.setPendingRequestCount(count)
+    }).catch(err => {
+      if (!silent) console.warn('load requests failed', err)
+    })
+  },
+
+  setPendingRequestCount(count) {
+    this.setData({ pendingRequestCount: count })
+    if (count > 0) {
+      wx.setTabBarBadge({ index: 3, text: String(count) }).catch(() => {})
+    } else {
+      wx.removeTabBarBadge({ index: 3 }).catch(() => {})
+    }
   },
 
   onCommentInput(e) { this.setData({ [`commentInputs.${e.currentTarget.dataset.id}`]: e.detail.value }) },
@@ -238,7 +277,6 @@ Page({
       [`posts[${index}].likes`]: nextLikes,
       [`posts[${index}].likeText`]: nextLiked ? '❤️ 已赞' : '🤍 点赞'
     })
-    if (String(postId || '').indexOf('demo_') === 0) return
     cloudApi.toggleLike({ post_id: postId }).then(res => {
       if (!res.ok) throw new Error(res.message || '操作失败')
       if (typeof res.like_count === 'number') {

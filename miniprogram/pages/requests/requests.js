@@ -17,6 +17,7 @@ function sideText(side, role) {
 
 Page({
   data: {
+    babyName: '宝宝',
     requests: [],
     sideOptions: [
       { key: 'both', label: '双方家庭' },
@@ -31,11 +32,21 @@ Page({
     ]
   },
 
-  onShow() { this.loadRequests() },
+  onShow() {
+    this.setData({ babyName: app.globalData.babyName || '宝宝' })
+    this.loadRequests()
+  },
 
   loadRequests() {
     const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
     if (!spaceId) { wx.showToast({ title: '请先创建小院', icon: 'none' }); return }
+    cloudApi.getCurrentSpace({ space_id: spaceId }).then(res => {
+      if (res.ok && res.space) {
+        const babyName = res.space.baby_name || '宝宝'
+        app.globalData.babyName = babyName
+        this.setData({ babyName })
+      }
+    }).catch(() => {})
     cloudApi.listJoinRequests({ space_id: spaceId }).then(res => {
       if (res.ok) {
         const requests = (res.requests || []).map(item => {
@@ -44,8 +55,17 @@ Page({
           return { id: item._id, name: item.nickname || '微信用户', relation: item.relation, time: '待确认', status: item.status === 'pending' ? '待确认' : item.status, role_requested: item.role_requested || 'family', role_text: roleText(item.role_requested || 'family'), final_role: finalRole, final_role_text: roleText(finalRole), suggested_side: item.suggested_side, final_side: finalSide, side_text: sideText(finalSide, finalRole) }
         })
         this.setData({ requests })
+        this.updateBadge(requests.length)
       }
     }).catch(err => { console.error(err); wx.showToast({ title: '读取申请失败', icon: 'none' }) })
+  },
+
+  updateBadge(count) {
+    if (count > 0) {
+      wx.setTabBarBadge({ index: 3, text: String(count) }).catch(() => {})
+    } else {
+      wx.removeTabBarBadge({ index: 3 }).catch(() => {})
+    }
   },
 
   chooseSide(e) {

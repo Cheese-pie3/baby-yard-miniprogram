@@ -11,7 +11,7 @@
 
   <view wx:if="{{currentRole === 'family'}}" class="permission-card">
     <view class="permission-title">照护记录仅父母和育儿嫂可见</view>
-    <view class="permission-desc">你可以回到动态或纪念页，查看父母展示的可颂照片、视频和重要时刻。</view>
+    <view class="permission-desc">你可以回到动态或纪念页，查看父母展示的{{babyName}}照片、视频和重要时刻。</view>
   </view>
 
   <block wx:if="{{currentRole !== 'family'}}">
@@ -74,6 +74,7 @@
       <view class="section-title">库存管理</view>
       <view class="head-action" bindtap="openSupplyForm">＋添加</view>
     </view>
+    <view wx:if="{{supplies.length === 0}}" class="empty-month">暂无库存，点击右上角添加后会显示在这里。</view>
     <block wx:for="{{supplies}}" wx:key="id">
       <view class="supply-card {{item.isDemo ? 'demo' : ''}}" data-name="{{item.name}}" bindtap="openSupplyForm">
         <view class="supply-icon">{{item.icon}}</view>

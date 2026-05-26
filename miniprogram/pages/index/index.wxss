@@ -16,10 +16,11 @@
 .summary-label { margin-top: 4rpx; font-size: 22rpx; color: #9A8B7F; }
 .elder-sub { margin-top: 8rpx; font-size: 26rpx; color: #8D7B6E; line-height: 1.6; }
 .quick-grid { display: grid; grid-template-columns: 1fr; gap: 18rpx; margin-bottom: 24rpx; }
-.quick-card { background: #FFFFFF; border-radius: 32rpx; padding: 24rpx; min-height: 106rpx; box-shadow: 0 8rpx 24rpx rgba(139, 92, 55, 0.08); display: flex; align-items: center; gap: 18rpx; }
+.quick-card { position: relative; background: #FFFFFF; border-radius: 32rpx; padding: 24rpx; min-height: 106rpx; box-shadow: 0 8rpx 24rpx rgba(139, 92, 55, 0.08); display: flex; align-items: center; gap: 18rpx; }
 .quick-icon { width: 68rpx; height: 68rpx; border-radius: 50%; background: #FFF0E2; display: flex; align-items: center; justify-content: center; font-size: 34rpx; flex-shrink: 0; }
 .quick-title { font-size: 30rpx; font-weight: 950; color: #4A3A32; }
 .quick-desc { margin-top: 6rpx; font-size: 24rpx; color: #8D7B6E; }
+.request-badge { margin-left: auto; min-width: 42rpx; height: 42rpx; padding: 0 12rpx; border-radius: 999rpx; background: #E24A4A; color: #FFFFFF; font-size: 24rpx; font-weight: 950; display: flex; align-items: center; justify-content: center; }
 .timeline-title { display: flex; justify-content: space-between; align-items: center; }
 .timeline-tip { font-size: 22rpx; color: #9A8B7F; }
 .post-card { background: #FFFFFF; border-radius: 38rpx; padding: 28rpx; margin-bottom: 24rpx; box-shadow: 0 12rpx 30rpx rgba(139, 92, 55, 0.08); }
@@ -44,6 +45,10 @@
 .media-display-item { min-height: 320rpx; border-radius: 30rpx; overflow: hidden; background: #FFF0E2; }
 .media-image { width: 100%; height: 360rpx; display: block; }
 .video-placeholder { height: 320rpx; display: flex; align-items: center; justify-content: center; color: #D9855B; font-size: 32rpx; font-weight: 950; }
+.media-video { width: 100%; height: 360rpx; display: block; }
+.empty-card { background: #FFFFFF; border-radius: 32rpx; padding: 34rpx; margin-bottom: 24rpx; text-align: center; box-shadow: 0 8rpx 24rpx rgba(139, 92, 55, 0.08); }
+.empty-title { font-size: 30rpx; font-weight: 950; color: #4A3A32; }
+.empty-desc { margin-top: 10rpx; font-size: 25rpx; color: #8D7B6E; line-height: 1.55; }
 .comment-input-row { margin-top: 18rpx; display: flex; gap: 12rpx; align-items: center; }
 .comment-input { flex: 1; background: #FFF9F1; border-radius: 999rpx; padding: 18rpx 22rpx; font-size: 25rpx; color: #4A3A32; }
 .comment-send { background: #F2A66F; color: #FFFFFF; border-radius: 999rpx; padding: 18rpx 24rpx; font-size: 24rpx; font-weight: 950; }

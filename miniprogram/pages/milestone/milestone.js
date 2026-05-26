@@ -10,49 +10,27 @@ function visibilityText(value) {
 
 Page({
   data: {
+    babyName: '宝宝',
     milestones: [],
-    loading: false
-  },
-
-  onLoad() {
-    this.showDemoMilestones()
+    loading: false,
+    isEmpty: false
   },
 
   onShow() {
+    this.loadBabyName()
     this.loadMilestones()
   },
 
-  demoMilestones() {
-    return [
-      {
-        id: 'demo_1',
-        icon: '\u{1F3A5}',
-        title: '\u7b2c\u4e00\u6b21\u53eb\u5988\u5988',
-        date: '2026.05.20',
-        desc: '\u8fd9\u662f\u793a\u4f8b\u7eaa\u5ff5\u3002\u5f53\u7236\u6bcd\u53d1\u5e03\u771f\u5b9e\u7eaa\u5ff5\u4e8b\u4ef6\u540e\uff0c\u8fd9\u91cc\u4f1a\u81ea\u52a8\u66ff\u6362\u4e3a\u771f\u5b9e\u5185\u5bb9\u3002',
-        status: '\u793a\u4f8b',
-        mediaType: 'video',
-        visibility: '\u53cc\u65b9\u5bb6\u5ead\u53ef\u89c1',
-        isDemo: true,
-        done: false
-      },
-      {
-        id: 'demo_2',
-        icon: '\u2728',
-        title: '\u7b2c\u4e00\u6b21\u7b11\u51fa\u58f0',
-        date: '2026.05.08',
-        desc: '\u793a\u4f8b\u7eaa\u5ff5\u5361\u7247\u4f1a\u4ee5\u6d45\u8272\u663e\u793a\uff0c\u4e0d\u4f5c\u4e3a\u771f\u5b9e\u6570\u636e\u3002',
-        status: '\u793a\u4f8b',
-        mediaType: 'image',
-        visibility: '\u53cc\u65b9\u5bb6\u5ead\u53ef\u89c1',
-        isDemo: true,
-        done: false
-      }
-    ]
-  },
-
-  showDemoMilestones() {
-    this.setData({ milestones: this.demoMilestones() })
+  loadBabyName() {
+    const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
+    this.setData({ babyName: app.globalData.babyName || '宝宝' })
+    if (!spaceId) return
+    cloudApi.getCurrentSpace({ space_id: spaceId }).then(res => {
+      if (!res.ok || !res.space) return
+      const babyName = res.space.baby_name || '宝宝'
+      app.globalData.babyName = babyName
+      this.setData({ babyName })
+    }).catch(err => console.warn('读取宝宝信息失败', err))
   },
 
   formatDate(value) {
@@ -63,7 +41,7 @@ Page({
   loadMilestones() {
     const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
     if (!spaceId) {
-      this.showDemoMilestones()
+      this.setData({ milestones: [], isEmpty: true })
       return
     }
 
@@ -71,7 +49,7 @@ Page({
     cloudApi.listPosts({ space_id: spaceId, onlyTimeline: false }).then(res => {
       this.setData({ loading: false })
       if (!res.ok) {
-        this.showDemoMilestones()
+        this.setData({ milestones: [], isEmpty: true })
         return
       }
 
@@ -88,6 +66,8 @@ Page({
             desc: item.content || '\u8fd9\u4e00\u5929\u88ab\u8bb0\u5f55\u4e0b\u6765\u4e86\u3002',
             status: '\u5df2\u8bb0\u5f55',
             mediaType: firstMedia.type || (mediaFiles.length ? 'image' : 'none'),
+            mediaUrl: firstMedia.url || firstMedia.file_id || '',
+            coverUrl: firstMedia.cover_url || firstMedia.cover || firstMedia.url || firstMedia.file_id || '',
             visibility: item.visibility_text || visibilityText(item.visibility),
             isDemo: false,
             done: true
@@ -95,14 +75,13 @@ Page({
         })
 
       if (milestones.length) {
-        this.setData({ milestones })
+        this.setData({ milestones, isEmpty: false })
       } else {
-        this.showDemoMilestones()
+        this.setData({ milestones: [], isEmpty: true })
       }
     }).catch(err => {
       console.error(err)
-      this.setData({ loading: false })
-      this.showDemoMilestones()
+      this.setData({ loading: false, milestones: [], isEmpty: true })
     })
   },
 

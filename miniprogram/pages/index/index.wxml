@@ -6,7 +6,7 @@
         <view class="hero-title">{{babyName}}今天 {{days}} 天啦</view>
         <view class="hero-sub">记录成长、照护和家人共享，一起看见宝宝每天的小变化。</view>
       </view>
-      <view class="croissant-avatar">🥐</view>
+      <view class="croissant-avatar">{{avatarText}}</view>
     </view>
   </view>
 
@@ -19,7 +19,7 @@
     </view>
   </view>
 
-  <view class="summary-card">
+  <view wx:if="{{currentRole === 'parent' || currentRole === 'caregiver'}}" class="summary-card">
     <view class="summary-head"><view class="summary-title">今日总览</view><view class="summary-note">{{summaryModeText}}</view></view>
     <view class="summary-grid">
       <block wx:for="{{careSummary}}" wx:key="label">
@@ -29,18 +29,28 @@
   </view>
 
   <view class="quick-grid">
-    <view class="quick-card" bindtap="goPublish"><view class="quick-icon">📝</view><view><view class="quick-title">发布动态/纪念</view><view class="quick-desc">父母决定谁能看</view></view></view>
-    <view class="quick-card" bindtap="goCare"><view class="quick-icon">🍼</view><view><view class="quick-title">照护与开支</view><view class="quick-desc">记录照护、库存、购买</view></view></view>
-    <view class="quick-card" bindtap="goFamily"><view class="quick-icon">💌</view><view><view class="quick-title">邀请家人</view><view class="quick-desc">邀请码 + 父母确认</view></view></view>
+    <view wx:if="{{currentRole === 'parent' || currentRole === 'family'}}" class="quick-card" bindtap="goPublish"><view class="quick-icon">📝</view><view><view class="quick-title">{{currentRole === 'parent' ? '发布动态/纪念' : '发布动态'}}</view><view class="quick-desc">{{currentRole === 'parent' ? '父母决定谁能看' : '分享宝宝的新瞬间'}}</view></view></view>
+    <view wx:if="{{currentRole === 'parent' || currentRole === 'caregiver'}}" class="quick-card" bindtap="goCare"><view class="quick-icon">🍼</view><view><view class="quick-title">照护与开支</view><view class="quick-desc">记录照护、库存、购买</view></view></view>
+    <view wx:if="{{currentRole === 'parent'}}" class="quick-card" bindtap="goFamily"><view class="quick-icon">💌</view><view><view class="quick-title">{{pendingRequestCount > 0 ? '有新的加入申请' : '邀请家人'}}</view><view class="quick-desc">{{pendingRequestCount > 0 ? pendingRequestCount + ' 个待确认' : '邀请码 + 父母确认'}}</view></view><view wx:if="{{pendingRequestCount > 0}}" class="request-badge">{{pendingRequestCount}}</view></view>
   </view>
 
   <view class="timeline-title"><view class="section-title">成长时间线</view><view class="timeline-tip">评论跟随动态可见范围</view></view>
 
+  <view wx:if="{{isPostsEmpty}}" class="empty-card">
+    <view class="empty-title">还没有动态</view>
+    <view class="empty-desc">发布第一条宝宝成长记录后，家人端会自动刷新看到。</view>
+  </view>
+
   <block wx:for="{{posts}}" wx:key="id">
     <view class="post-card">
       <view class="post-header"><view><view class="post-title"><text wx:if="{{item.isMilestone}}">重点纪念 · </text>{{item.title}}</view><view class="post-time">{{item.time}}</view></view><view class="visibility-tag">{{item.visibility}}</view></view>
-      <view wx:if="{{item.hasMedia}}" class="media-display"><view class="media-display-item"><image wx:if="{{item.isImage}}" class="media-image" mode="aspectFill" src="{{item.firstMedia.file_id}}"></image><view wx:else class="video-placeholder">视频已上传</view></view></view>
-      <view wx:else class="photo-placeholder"><view class="photo-circle">📷</view><view class="photo-title">{{babyName}}照片 / 视频</view><view class="photo-desc">成长动态照片 / 视频</view></view>
+      <view wx:if="{{item.hasMedia}}" class="media-display">
+        <view class="media-display-item">
+          <image wx:if="{{item.isImage}}" class="media-image" mode="aspectFill" src="{{item.mediaUrl}}"></image>
+          <video wx:elif="{{item.isVideo}}" class="media-video" src="{{item.mediaUrl}}" poster="{{item.coverUrl}}" controls object-fit="cover"></video>
+          <view wx:else class="video-placeholder">媒体已上传</view>
+        </view>
+      </view>
       <view class="post-text">{{item.text}}</view>
       <view class="post-actions">
         <view class="action-pill like-pill {{item.liked ? 'liked' : ''}}" data-id="{{item.id}}" bindtap="toggleLike">

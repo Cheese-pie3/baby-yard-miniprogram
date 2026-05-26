@@ -1,13 +1,18 @@
 <view class="container">
   <view class="hero">
     <view class="hero-copy">
-      <view class="hero-title">可颂的纪念册</view>
+      <view class="hero-title">{{babyName}}的纪念册</view>
       <view class="hero-sub">照片、视频、文字和纪念时间都会在这里长期沉淀。</view>
     </view>
     <view class="page-hero-icon">🎞️</view>
   </view>
 
   <view class="primary-btn" bindtap="addMilestone">记录新的纪念</view>
+
+  <view wx:if="{{isEmpty}}" class="empty-card">
+    <view class="empty-title">还没有纪念事件</view>
+    <view class="empty-desc">记录第一次翻身、第一次叫人、第一次旅行这些重要时刻后，会在这里长期保存。</view>
+  </view>
 
   <view class="timeline">
     <block wx:for="{{milestones}}" wx:key="id">
@@ -21,8 +26,9 @@
           <view class="milestone-date">{{item.date}} · {{item.visibility}}</view>
 
           <view wx:if="{{item.mediaType !== 'none'}}" class="media-box">
-            <view class="media-box-icon">{{item.mediaType === 'video' ? '视频' : '照片'}}</view>
-            <view>{{item.mediaType === 'video' ? '纪念视频封面' : '纪念照片'}}</view>
+            <image wx:if="{{item.mediaType === 'image'}}" class="media-image" mode="aspectFill" src="{{item.mediaUrl}}"></image>
+            <video wx:elif="{{item.mediaType === 'video'}}" class="media-video" src="{{item.mediaUrl}}" poster="{{item.coverUrl}}" controls object-fit="cover"></video>
+            <view wx:else class="media-fallback">媒体已上传</view>
           </view>
 
           <view class="milestone-desc">{{item.desc}}</view>

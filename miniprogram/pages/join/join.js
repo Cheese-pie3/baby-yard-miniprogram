@@ -31,6 +31,7 @@ Page({
     spaceId: '',
     inviteCode: '',
     foundBabyName: '',
+    babyName: '宝宝',
     relations: [
       { key: 'father', label: '爸爸', type: '父母管理员' },
       { key: 'mother', label: '妈妈', type: '父母管理员' },
@@ -59,6 +60,9 @@ Page({
 
   onLoad(options) {
     const spaceId = (options && options.space_id) || wx.getStorageSync('currentSpaceId') || ''
+    const inviteCode = (options && options.invite_code) || ''
+    this.setData({ babyName: app.globalData.babyName || '宝宝' })
+    if (inviteCode) this.setData({ inviteCode })
     if (spaceId) {
       app.globalData.currentSpaceId = spaceId
       wx.setStorageSync('currentSpaceId', spaceId)
@@ -69,7 +73,11 @@ Page({
 
   loadSpaceName(spaceId) {
     cloudApi.getCurrentSpace({ space_id: spaceId }).then(res => {
-      if (res.ok && res.space) this.setData({ foundBabyName: res.space.baby_name || '', inviteCode: res.space.invite_code || '' })
+      if (res.ok && res.space) {
+        const babyName = res.space.baby_name || '宝宝'
+        app.globalData.babyName = babyName
+        this.setData({ babyName, foundBabyName: babyName, inviteCode: res.space.invite_code || '' })
+      }
     }).catch(() => {})
   },
 
@@ -83,7 +91,7 @@ Page({
       app.globalData.babyName = res.baby_name
       app.globalData.babyBirthday = res.birthday
       wx.setStorageSync('currentSpaceId', res.space_id)
-      this.setData({ spaceId: res.space_id, foundBabyName: res.baby_name || '宝宝' })
+      this.setData({ spaceId: res.space_id, babyName: res.baby_name || '宝宝', foundBabyName: res.baby_name || '宝宝' })
       wx.showToast({ title: `已找到${res.baby_name || '宝宝'}的小院`, icon: 'success' })
     }).catch(err => { console.error(err); wx.showToast({ title: '查询失败', icon: 'none' }) })
   },
@@ -114,7 +122,12 @@ Page({
     if (!spaceId) { wx.showToast({ title: '请先输入邀请码并确认小院', icon: 'none' }); return }
     cloudApi.submitJoinRequest({ space_id: spaceId, invite_code: this.data.inviteCode, relation: selected.label, role_requested: selected.role_requested, suggested_side: this.data.selectedSide, suggested_side_text: sideText(this.data.selectedSide, selected.role_requested) }).then(res => {
       if (!res.ok) { wx.showToast({ title: res.message || '提交失败', icon: 'none' }); return }
-      wx.showModal({ title: res.already_pending ? '已提交过申请' : '已提交加入申请', content: selected.role_requested === 'parent' ? '已申请成为父母管理员，等待已有父母确认后即可使用完整权限。' : (res.message || '身份卡已生成，等待父母确认后即可加入宝宝小院。'), showCancel: false, success: () => wx.switchTab({ url: '/pages/index/index' }) })
+      wx.showModal({
+        title: res.already_pending ? '已提交过申请' : '已提交加入申请',
+        content: selected.role_requested === 'parent' ? '已申请成为父母管理员，等待已有父母确认后即可使用完整权限。' : (res.message || '身份卡已生成，等待父母确认后即可加入宝宝小院。'),
+        showCancel: false,
+        success: () => wx.reLaunch({ url: '/pages/setup/setup' })
+      })
     }).catch(err => { console.error(err); wx.showToast({ title: '云函数失败', icon: 'none' }) })
   }
 })

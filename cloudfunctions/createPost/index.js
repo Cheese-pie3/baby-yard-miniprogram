@@ -8,26 +8,23 @@ async function getMember(openid, spaceId) {
   return res.data[0] || null
 }
 
-function canViewPost(member, post) {
-  if (!member || !post) return false
-  if (member.role === 'parent') return true
-  if (post.visibility === 'all') return member.role === 'family' || member.role === 'caregiver'
-  if (post.visibility === 'father') return member.role === 'family' && member.side === 'father'
-  if (post.visibility === 'mother') return member.role === 'family' && member.side === 'mother'
-  if (post.visibility === 'parents_only') return member.role === 'parent'
-  return false
-}
-
-function visibilityText(value) {
-  if (value === 'all') return '双方家庭可见'
-  if (value === 'father') return '爸爸家可见'
-  if (value === 'mother') return '妈妈家可见'
-  if (value === 'parents_only') return '仅父母可见'
-  return value || '双方家庭可见'
-}
-
 function permissionError(message = '没有权限') {
   return { ok: false, code: 'NO_PERMISSION', message }
+}
+
+function canPublish(member) {
+  if (!member) return false
+  return member.role === 'parent' || member.role === 'family' || member.can_post === true
+}
+
+function normalizeVisibility(member, visibility) {
+  if (member.role === 'parent') return visibility || 'all'
+  if (member.role === 'family') {
+    if (member.side === 'father') return 'father'
+    if (member.side === 'mother') return 'mother'
+    return 'all'
+  }
+  return visibility || 'all'
 }
 
 exports.main = async (event, context) => {
@@ -37,19 +34,24 @@ exports.main = async (event, context) => {
   const spaceId = event.space_id || ''
   const member = await getMember(openid, spaceId)
 
-  if (!member || member.role !== 'parent') return permissionError('只有父母管理员可以发布动态和纪念。')
+  if (!canPublish(member)) return permissionError('当前身份不能发布动态。')
+  if (member.role !== 'parent' && event.type === 'milestone') return permissionError('纪念事件仍由父母发布。')
+
+  const visibility = normalizeVisibility(member, event.visibility)
 
   const post = {
     space_id: spaceId,
     type: event.type || 'daily',
-    title: event.title || '可颂的新动态',
+    title: event.title || '宝宝的新动态',
     content: event.content || '',
     milestone_date: event.milestone_date || null,
     media_files: event.media_files || [],
-    visibility: event.visibility || 'all',
+    visibility,
     comment_setting: event.comment_setting || 'open',
     sync_to_timeline: event.sync_to_timeline !== false,
     created_by_openid: openid,
+    created_by_role: member.role || 'family',
+    created_by_relation: member.relation || '',
     created_at: now,
     created_at_text: '刚刚'
   }

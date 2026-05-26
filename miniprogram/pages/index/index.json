@@ -1,3 +1,4 @@
 {
-  "navigationBarTitleText": "\u53ef\u9882\u52a8\u6001"
+  "navigationBarTitleText": "\u53ef\u9882\u52a8\u6001",
+  "enablePullDownRefresh": true
 }

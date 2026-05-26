@@ -1,6 +1,6 @@
 <view class="container">
   <view class="join-hero">
-    <view class="join-title">你是可颂的谁？</view>
+    <view class="join-title">你是{{babyName}}的谁？</view>
     <view class="join-sub">先输入父母给你的邀请码，再选择身份提交申请。</view>
   </view>
 
@@ -36,7 +36,7 @@
   </view>
 
   <view class="identity-card">
-    <view class="identity-title">我是可颂的{{selected.label}}</view>
+    <view class="identity-title">我是{{babyName}}的{{selected.label}}</view>
     <view class="identity-role">{{selected.type}} · {{selected.suggested_side_text}}</view>
     <view class="identity-role">申请权限：{{selected.role_requested === 'parent' ? '父母管理员' : selected.role_requested === 'caregiver' ? '育儿嫂' : '家人'}}</view>
 

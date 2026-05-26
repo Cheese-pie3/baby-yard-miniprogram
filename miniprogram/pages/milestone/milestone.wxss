@@ -18,19 +18,11 @@
   margin-top: 16rpx;
   height: 220rpx;
   border-radius: 26rpx;
-  background: linear-gradient(135deg, #FFF0E2, #FFF9F1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #D9855B;
-  font-size: 26rpx;
-  font-weight: 900;
+  background: #FFF0E2;
+  overflow: hidden;
 }
-.media-box-icon {
-  font-size: 48rpx;
-  margin-bottom: 10rpx;
-}
+.media-image, .media-video { width: 100%; height: 220rpx; display: block; }
+.media-fallback { height: 220rpx; display: flex; align-items: center; justify-content: center; color: #D9855B; font-size: 26rpx; font-weight: 900; }
 
 .milestone-card.demo {
   opacity: 0.58;
@@ -48,3 +40,6 @@
 .milestone-card.demo .milestone-date {
   color: #9A8B7F;
 }
+.empty-card { background: #FFFFFF; border-radius: 32rpx; padding: 34rpx; margin-top: 24rpx; text-align: center; box-shadow: 0 8rpx 24rpx rgba(139,92,55,.08); }
+.empty-title { font-size: 30rpx; font-weight: 950; color: #4A3A32; }
+.empty-desc { margin-top: 10rpx; font-size: 25rpx; color: #8D7B6E; line-height: 1.55; }

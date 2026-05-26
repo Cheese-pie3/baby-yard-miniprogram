@@ -26,6 +26,33 @@ function visibilityText(value) {
   return value || '双方家庭可见'
 }
 
+async function withMediaURLs(posts) {
+  const fileIds = []
+  posts.forEach(post => {
+    ;(post.media_files || []).forEach(file => {
+      if (file.file_id) fileIds.push(file.file_id)
+      if (file.cover) fileIds.push(file.cover)
+    })
+  })
+  const uniqueIds = [...new Set(fileIds)]
+  if (!uniqueIds.length) return posts
+
+  const urlRes = await cloud.getTempFileURL({ fileList: uniqueIds })
+  const urlMap = {}
+  ;(urlRes.fileList || []).forEach(file => {
+    urlMap[file.fileID] = file.tempFileURL
+  })
+
+  return posts.map(post => ({
+    ...post,
+    media_files: (post.media_files || []).map(file => ({
+      ...file,
+      url: urlMap[file.file_id] || file.url || file.file_id,
+      cover_url: urlMap[file.cover] || file.cover_url || file.cover || ''
+    }))
+  }))
+}
+
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext()
   const openid = wxContext.OPENID
@@ -55,5 +82,5 @@ exports.main = async (event, context) => {
     })
   }
 
-  return { ok: true, posts }
+  return { ok: true, posts: await withMediaURLs(posts) }
 }

@@ -16,6 +16,23 @@ exports.main = async (event, context) => {
     return { ok: true, role: member.role || 'family', side: member.side || 'both', relation: member.relation || '', need_join: false, member }
   }
 
+  if (spaceId) {
+    const pendingRes = await db.collection('join_requests').where({ space_id: spaceId, openid, status: 'pending' }).limit(1).get()
+    if (pendingRes.data.length) {
+      return {
+        ok: true,
+        role: 'visitor',
+        side: 'none',
+        relation: pendingRes.data[0].relation || '',
+        need_join: true,
+        pending: true,
+        request: pendingRes.data[0],
+        member: null,
+        message: '加入申请已提交，等待父母确认。'
+      }
+    }
+  }
+
   return {
     ok: true,
     role: 'visitor',

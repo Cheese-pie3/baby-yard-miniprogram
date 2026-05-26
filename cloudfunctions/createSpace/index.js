@@ -32,7 +32,7 @@ exports.main = async (event, context) => {
   }
 
   const space = {
-    baby_name: event.baby_name || '可颂',
+    baby_name: event.baby_name || '宝宝',
     birthday: event.birthday || '2025-12-05',
     invite_code: inviteCode,
     avatar_text: event.avatar_text || '🥐',

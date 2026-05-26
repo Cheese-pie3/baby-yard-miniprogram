@@ -28,17 +28,8 @@ exports.main = async (event, context) => {
   }
 
   try {
-    const result = await db.collection('baby_spaces').add({
-      data: {
-        baby_name: '可颂',
-        birthday: '2026-03-01',
-        avatar_text: '宝',
-        created_by_openid: wxContext.OPENID,
-        created_at: now,
-        demo: true
-      }
-    })
-    return { ok: true, message: '后端地基检查完成，已写入一个示例 baby_space。', initDoc, result }
+    await db.collection('baby_spaces').limit(1).get()
+    return { ok: true, message: '后端地基检查完成，未写入示例数据。', initDoc }
   } catch (e) {
     return { ok: false, message: '请先在云开发控制台创建 baby_spaces 集合。', collections, error: e.message }
   }

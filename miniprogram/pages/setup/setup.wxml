@@ -1,4 +1,72 @@
 <view class="container">
+
+<!-- 封面页 -->
+<view wx:if="{{mode === 'cover'}}" class="setup-cover">
+
+  <view class="cover-illustration-card">
+    <image
+      class="cover-illustration"
+      src="/images/setup-cover.png"
+      mode="aspectFill"
+    ></image>
+  </view>
+
+  <view class="cover-title">欢迎来到 Baby Yard</view>
+  <view class="cover-sub">
+    把宝宝的每一个小小瞬间，种进家人的小院里。
+  </view>
+
+  <view class="cover-card">
+    <view class="cover-card-title">你想做什么？</view>
+    <view class="cover-card-desc">
+      父母可以创建小院；其他家人可以通过邀请码加入。
+    </view>
+
+    <view wx:if="{{canEnterYard}}" class="enter-yard-card">
+      <view class="enter-yard-title">已识别：{{enterRoleText}}</view>
+      <view class="enter-yard-desc">你也可以停留在入口页；需要查看小院时再进入。</view>
+      <view class="enter-yard-btn" bindtap="enterYard">进入小院</view>
+    </view>
+
+    <view class="cover-btn primary" bindtap="showCreate">
+      <view class="btn-icon">🏡</view>
+      <view>
+        <view class="btn-title">创建小院</view>
+        <view class="btn-desc">我是宝宝的爸爸 / 妈妈</view>
+      </view>
+    </view>
+
+    <view class="cover-btn secondary" bindtap="showJoin">
+      <view class="btn-icon">🔑</view>
+      <view>
+        <view class="btn-title">加入小院</view>
+        <view class="btn-desc">我有父母给的邀请码</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 按钮下方的小可颂草地动画 -->
+  <view class="mascot-yard">
+    <view class="sparkle sparkle-one">✦</view>
+    <view class="sparkle sparkle-two">✧</view>
+    <view class="sparkle sparkle-three">✦</view>
+
+    <view class="grass grass-left"></view>
+    <view class="grass grass-middle"></view>
+    <view class="grass grass-right"></view>
+
+    <view class="peek-croissant">🥐</view>
+
+    <view class="walking-track">
+      <view class="walk-croissant">🥐</view>
+    </view>
+  </view>
+</view>
+
+<!-- 创建小院 -->
+<view wx:if="{{mode === 'create'}}">
+  <view class="top-back" bindtap="backToCover">← 返回</view>
+
   <view class="setup-hero">
     <view class="setup-title">创建宝宝小院</view>
     <view class="setup-sub">先为宝宝建立一个私密成长空间，再邀请家人加入。</view>
@@ -6,7 +74,13 @@
 
   <view class="card">
     <view class="form-label">宝宝昵称</view>
-    <input class="input" value="{{babyName}}" placeholder="例如：可颂" bindinput="onBabyNameInput" />
+    <input
+      class="input"
+      value="{{babyName}}"
+      placeholder="例如：可颂"
+      placeholder-style="color:#B89B83;"
+      bindinput="onBabyNameInput"
+    />
 
     <view class="form-label margin-top">出生日期</view>
     <picker mode="date" value="{{birthday}}" bindchange="onBirthdayChange">
@@ -14,17 +88,77 @@
     </picker>
 
     <view class="form-label margin-top">小院邀请码</view>
-    <input class="input" value="{{inviteCode}}" placeholder="例如：1205 或 KS1205" bindinput="onInviteCodeInput" />
+    <input
+      class="input"
+      value="{{inviteCode}}"
+      placeholder="例如：1205 或 KS1205"
+      placeholder-style="color:#B89B83;"
+      bindinput="onInviteCodeInput"
+    />
     <view class="tip-text">家人打开体验版后，可输入这个邀请码申请加入。</view>
   </view>
 
   <view class="card">
     <view class="form-label">你是宝宝的？</view>
     <view class="relation-row">
-      <view class="relation {{relation === '爸爸' ? 'active' : ''}}" data-relation="爸爸" bindtap="chooseRelation">爸爸</view>
-      <view class="relation {{relation === '妈妈' ? 'active' : ''}}" data-relation="妈妈" bindtap="chooseRelation">妈妈</view>
+      <view
+        class="relation {{relation === '爸爸' ? 'active' : ''}}"
+        data-relation="爸爸"
+        bindtap="chooseRelation"
+      >爸爸</view>
+
+      <view
+        class="relation {{relation === '妈妈' ? 'active' : ''}}"
+        data-relation="妈妈"
+        bindtap="chooseRelation"
+      >妈妈</view>
     </view>
   </view>
 
-  <view class="primary-btn" bindtap="createSpace">{{loading ? '创建中...' : '创建宝宝小院'}}</view>
+  <view class="primary-btn" bindtap="createSpace">
+    {{loading ? '创建中...' : '创建宝宝小院'}}
+  </view>
+</view>
+
+<!-- 加入小院 -->
+<view wx:if="{{mode === 'join'}}">
+  <view class="top-back" bindtap="backToCover">← 返回</view>
+
+  <view class="setup-hero">
+    <view class="setup-title">加入宝宝小院</view>
+    <view class="setup-sub">请输入父母给你的邀请码，确认后选择你和宝宝的关系。</view>
+  </view>
+
+  <view class="card">
+    <view class="form-label">小院邀请码</view>
+    <input
+      class="input join-code-input"
+      value="{{joinCode}}"
+      placeholder="例如：1205"
+      placeholder-style="color:#B89B83;"
+      bindinput="onJoinCodeInput"
+    />
+
+    <view wx:if="{{foundBabyName}}" class="found-space">
+      已找到：{{foundBabyName}}的小院
+    </view>
+
+    <view class="tip-text">
+      如果不知道邀请码，请向宝宝的爸爸或妈妈索取。
+    </view>
+  </view>
+
+  <view class="primary-btn" bindtap="findSpaceByCode">
+    {{loading ? '查询中...' : '确认邀请码并选择身份'}}
+  </view>
+</view>
+
+<!-- 等待父母确认 -->
+<view wx:if="{{mode === 'pending'}}" class="pending-card">
+  <view class="pending-icon">⏳</view>
+  <view class="pending-title">{{statusTitle}}</view>
+  <view class="pending-desc">{{statusDesc}}</view>
+  <view class="secondary-action" bindtap="backToCover">返回入口</view>
+</view>
+
 </view>

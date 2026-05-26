@@ -1,5 +1,7 @@
 const cloudApi = require('../../utils/cloudApi')
 const app = getApp()
+const MAX_VIDEO_SIZE_MB = 50
+const MAX_VIDEO_SIZE = MAX_VIDEO_SIZE_MB * 1024 * 1024
 
 function roleText(role) {
   if (role === 'parent') return '父母'
@@ -8,8 +10,23 @@ function roleText(role) {
   return '访客'
 }
 
+function formatDate(date) {
+  const y = date.getFullYear()
+  const m = `${date.getMonth() + 1}`.padStart(2, '0')
+  const d = `${date.getDate()}`.padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+function formatFileSize(bytes) {
+  const size = Number(bytes || 0)
+  if (!size) return '未知大小'
+  if (size >= 1024 * 1024) return `${(size / 1024 / 1024).toFixed(1)}MB`
+  return `${Math.ceil(size / 1024)}KB`
+}
+
 Page({
   data: {
+    babyName: '宝宝',
     publishTypes: [
       { key: 'daily', label: '普通动态', desc: '照片、视频、日常分享' },
       { key: 'milestone', label: '纪念事件', desc: '第一次叫爸爸妈妈、翻身、走路等重要时刻' }
@@ -30,11 +47,12 @@ Page({
     selectedVisibility: 'all',
     content: '',
     milestoneTitle: '第一次叫妈妈',
-    milestoneDate: '2026-05-20',
+    milestoneDate: formatDate(new Date()),
     syncToTimeline: true,
     mediaList: [],
     uploading: false,
-    loading: false
+    loading: false,
+    currentRole: 'visitor'
   },
 
   onLoad(options) {
@@ -44,7 +62,22 @@ Page({
   },
 
   onShow() {
-    this.syncRoleAndSpace()
+    this.syncRoleAndSpace().then(() => {
+      this.loadBabyName()
+      this.applyRoleDefaults()
+    })
+  },
+
+  loadBabyName() {
+    const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
+    this.setData({ babyName: app.globalData.babyName || '宝宝' })
+    if (!spaceId) return
+    cloudApi.getCurrentSpace({ space_id: spaceId }).then(res => {
+      if (!res.ok || !res.space) return
+      const babyName = res.space.baby_name || '宝宝'
+      app.globalData.babyName = babyName
+      this.setData({ babyName })
+    }).catch(err => console.warn('读取宝宝信息失败', err))
   },
 
   syncRoleAndSpace() {
@@ -59,6 +92,7 @@ Page({
       app.globalData.currentRole = res.role || 'family'
       app.globalData.currentSide = res.side || 'both'
       app.globalData.roleText = roleText(app.globalData.currentRole)
+      this.setData({ currentRole: app.globalData.currentRole })
       return res
     }).catch(err => {
       console.warn('同步身份失败', err)
@@ -81,6 +115,26 @@ Page({
   bindDateChange(e) { this.setData({ milestoneDate: e.detail.value }) },
   switchSync(e) { this.setData({ syncToTimeline: e.detail.value }) },
 
+  applyRoleDefaults() {
+    const role = app.globalData.currentRole || 'visitor'
+    if (role === 'family') {
+      const side = app.globalData.currentSide || 'both'
+      const visibility = side === 'father' || side === 'mother' ? side : 'all'
+      this.setData({
+        selectedType: 'daily',
+        selectedVisibility: visibility,
+        publishTypes: [{ key: 'daily', label: '普通动态', desc: '照片、视频、日常分享' }]
+      })
+    } else {
+      this.setData({
+        publishTypes: [
+          { key: 'daily', label: '普通动态', desc: '照片、视频、日常分享' },
+          { key: 'milestone', label: '纪念事件', desc: '第一次叫爸爸妈妈、翻身、走路等重要时刻' }
+        ]
+      })
+    }
+  },
+
   async chooseMedia() {
     try {
       const chooseRes = await wx.chooseMedia({
@@ -89,6 +143,16 @@ Page({
         sourceType: ['album', 'camera'],
         maxDuration: 60
       })
+
+      const oversizedVideo = (chooseRes.tempFiles || []).find(file => file.fileType === 'video' && Number(file.size || 0) > MAX_VIDEO_SIZE)
+      if (oversizedVideo) {
+        wx.showModal({
+          title: '视频太大',
+          content: `单个视频不能超过 ${MAX_VIDEO_SIZE_MB}MB，当前视频约 ${formatFileSize(oversizedVideo.size)}，请压缩后再上传。`,
+          showCancel: false
+        })
+        return
+      }
 
       this.setData({ uploading: true })
       wx.showLoading({ title: '上传中...' })
@@ -102,6 +166,7 @@ Page({
           file_id: uploadRes.fileID,
           type: file.fileType || 'image',
           tempFilePath: file.tempFilePath,
+          previewUrl: file.tempFilePath,
           label: file.fileType === 'video' ? '视频' : '照片'
         })
       }
@@ -130,13 +195,17 @@ Page({
 
   doSubmitPost() {
     const role = app.globalData.currentRole || 'visitor'
-    if (role !== 'parent') {
-      wx.showToast({ title: '只有父母可以发布动态', icon: 'none' })
+    if (role !== 'parent' && role !== 'family') {
+      wx.showToast({ title: '当前身份不能发布动态', icon: 'none' })
+      return
+    }
+    if (role !== 'parent' && this.data.selectedType === 'milestone') {
+      wx.showToast({ title: '纪念事件由父母发布', icon: 'none' })
       return
     }
 
     const isMilestone = this.data.selectedType === 'milestone'
-    const title = isMilestone ? this.data.milestoneTitle : '可颂的新动态'
+    const title = isMilestone ? this.data.milestoneTitle : `${this.data.babyName}的新动态`
     const content = this.data.content || (isMilestone ? '今天记录了一个新的纪念事件。' : '今天记录了一个新的成长瞬间。')
     const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
     if (!spaceId) {
@@ -157,7 +226,7 @@ Page({
         type: item.type,
         cover: item.type === 'video' ? item.file_id : ''
       })),
-      visibility: this.data.selectedVisibility,
+      visibility: role === 'family' ? (app.globalData.currentSide === 'father' || app.globalData.currentSide === 'mother' ? app.globalData.currentSide : 'all') : this.data.selectedVisibility,
       comment_setting: this.data.selectedComment,
       sync_to_timeline: isMilestone ? this.data.syncToTimeline : true
     }).then(res => {

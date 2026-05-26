@@ -3,38 +3,29 @@ const app = getApp()
 
 Page({
   data: {
+    babyName: '宝宝',
     currentRole: 'parent',
     roleText: '父母',
     inviteCode: '',
-    groups: [
-      { name: '父母 / 管理员', members: [
-        { name: '爸爸', avatar: '爸', role: '管理员', desc: '可看全部内容、管理成员、确认加入申请' },
-        { name: '妈妈', avatar: '妈', role: '管理员', desc: '可看全部内容、管理成员、确认加入申请' }
-      ] },
-      { name: '育儿嫂', members: [
-        { name: '王', avatar: '王', role: '照护记录员', desc: '可记录照护和活动；默认不看家庭评论和月度开支' }
-      ] },
-      { name: '爸爸家', members: [
-        { name: '爷爷', avatar: '爷', role: '家人', desc: '老人简化视角：看动态、纪念、宝宝' },
-        { name: '奶奶', avatar: '奶', role: '家人', desc: '老人简化视角：看动态、纪念、宝宝' }
-      ] },
-      { name: '妈妈家', members: [
-        { name: '外公', avatar: '外', role: '家人', desc: '老人简化视角：看动态、纪念、宝宝' },
-        { name: '外婆', avatar: '婆', role: '家人', desc: '老人简化视角：看动态、纪念、宝宝' }
-      ] }
-    ]
+    groups: [],
+    loadingMembers: false,
+    isMembersEmpty: false,
+    pendingRequestCount: 0
   },
 
   onShow() {
-    this.setData({ currentRole: app.globalData.currentRole || 'parent', roleText: app.globalData.roleText || '父母' })
-    this.syncRole()
+    this.setData({ babyName: app.globalData.babyName || '宝宝', currentRole: app.globalData.currentRole || 'parent', roleText: app.globalData.roleText || '父母' })
+    this.syncRole().then(() => {
+      this.loadMembers()
+      this.loadPendingRequests()
+    })
     this.loadInviteCode()
   },
 
   syncRole() {
     const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
-    if (!spaceId) return
-    cloudApi.getMyRole({ space_id: spaceId }).then(res => {
+    if (!spaceId) return Promise.resolve()
+    return cloudApi.getMyRole({ space_id: spaceId }).then(res => {
       if (!res || !res.ok || res.need_join) return
       app.globalData.currentRole = res.role || 'family'
       app.globalData.currentSide = res.side || 'both'
@@ -44,11 +35,56 @@ Page({
     }).catch(err => console.warn('同步身份失败', err))
   },
 
+  loadMembers() {
+    const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
+    if (!spaceId) {
+      this.setData({ groups: [], isMembersEmpty: true })
+      return
+    }
+    this.setData({ loadingMembers: true })
+    cloudApi.listMembers({ space_id: spaceId }).then(res => {
+      const groups = res && res.ok ? (res.groups || []) : []
+      this.setData({
+        groups,
+        isMembersEmpty: groups.length === 0,
+        loadingMembers: false
+      })
+    }).catch(err => {
+      console.warn('读取成员失败', err)
+      this.setData({ groups: [], isMembersEmpty: true, loadingMembers: false })
+    })
+  },
+
+  loadPendingRequests() {
+    const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
+    if (!spaceId || this.data.currentRole !== 'parent') {
+      this.setPendingRequestCount(0)
+      return
+    }
+    cloudApi.listJoinRequests({ space_id: spaceId }).then(res => {
+      const count = res && res.ok ? (res.requests || []).length : 0
+      this.setPendingRequestCount(count)
+    }).catch(err => console.warn('读取申请数量失败', err))
+  },
+
+  setPendingRequestCount(count) {
+    this.setData({ pendingRequestCount: count })
+    if (count > 0) {
+      wx.setTabBarBadge({ index: 3, text: String(count) }).catch(() => {})
+    } else {
+      wx.removeTabBarBadge({ index: 3 }).catch(() => {})
+    }
+  },
+
   loadInviteCode() {
     const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
     if (!spaceId) return
     cloudApi.getCurrentSpace({ space_id: spaceId }).then(res => {
-      if (res.ok && res.space) this.setData({ inviteCode: res.space.invite_code || spaceId })
+      if (res.ok && res.space) {
+        const babyName = res.space.baby_name || '宝宝'
+        app.globalData.babyName = babyName
+        this.setData({ babyName, inviteCode: res.space.invite_code || spaceId })
+      }
     }).catch(err => console.warn('读取邀请码失败', err))
   },
 
@@ -66,9 +102,9 @@ Page({
     wx.navigateTo({ url: '/pages/requests/requests' })
   },
 
-  goJoin() { wx.navigateTo({ url: '/pages/join/join' }) },
+  goJoin() { wx.navigateTo({ url: '/pages/setup/setup' }) },
 
   onShareAppMessage() {
-    return { title: '邀请你加入可颂的宝宝小院', path: '/pages/index/index', imageUrl: '' }
+    return { title: `邀请你加入${this.data.babyName}的宝宝小院`, path: '/pages/index/index', imageUrl: '' }
   }
 })

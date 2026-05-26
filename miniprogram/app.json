@@ -1,7 +1,7 @@
 {
   "pages": [
-    "pages/index/index",
     "pages/setup/setup",
+    "pages/index/index",
     "pages/publish/publish",
     "pages/milestone/milestone",
     "pages/care/care",
@@ -11,7 +11,7 @@
     "pages/requests/requests"
   ],
   "window": {
-    "navigationBarTitleText": "\u5b9d\u5b9d\u5c0f\u9662",
+    "navigationBarTitleText": "宝宝小院",
     "navigationBarBackgroundColor": "#FFF9F1",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#FFF9F1"
@@ -24,23 +24,23 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "\u52a8\u6001"
+        "text": "动态"
       },
       {
         "pagePath": "pages/milestone/milestone",
-        "text": "\u7eaa\u5ff5"
+        "text": "纪念"
       },
       {
         "pagePath": "pages/care/care",
-        "text": "\u7167\u62a4"
+        "text": "照护"
       },
       {
         "pagePath": "pages/family/family",
-        "text": "\u5bb6\u4eba"
+        "text": "家人"
       },
       {
         "pagePath": "pages/profile/profile",
-        "text": "\u5b9d\u5b9d"
+        "text": "宝宝"
       }
     ]
   },

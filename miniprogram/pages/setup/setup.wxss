@@ -1,3 +1,308 @@
+.container {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 40rpx 28rpx 70rpx;
+  background: linear-gradient(180deg, #061B2C 0%, #0D3A3A 34%, #FFF4E6 78%, #FFF8EF 100%);
+  color: #4A3A32;
+}
+
+/* 封面页 */
+.setup-cover {
+  padding-top: 30rpx;
+}
+
+.cover-illustration-card {
+  height: 430rpx;
+  border-radius: 44rpx;
+  overflow: hidden;
+  background: #061B2C;
+  border: 2rpx solid rgba(102, 196, 165, 0.42);
+  box-shadow:
+    0 18rpx 48rpx rgba(0, 18, 34, 0.38),
+    0 0 0 1rpx rgba(255, 247, 210, 0.12) inset,
+    0 0 36rpx rgba(102, 196, 165, 0.16);
+  animation: softFloat 3.2s ease-in-out infinite;
+}
+
+.cover-illustration {
+  width: 100%;
+  height: 430rpx;
+  display: block;
+  filter: saturate(1.08) contrast(1.03);
+}
+
+.cover-title {
+  margin-top: 34rpx;
+  font-size: 54rpx;
+  line-height: 1.16;
+  font-weight: 950;
+  color: #FFF7DE;
+  text-shadow: 0 4rpx 18rpx rgba(0, 0, 0, 0.28);
+  animation: fadeUp 0.75s ease-out 0.12s both;
+}
+
+.cover-sub {
+  margin-top: 20rpx;
+  font-size: 29rpx;
+  line-height: 1.75;
+  color: rgba(255, 247, 222, 0.88);
+  text-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.22);
+  animation: fadeUp 0.75s ease-out 0.22s both;
+}
+
+.cover-card {
+  margin-top: 36rpx;
+  background: rgba(255, 253, 249, 0.94);
+  border-radius: 40rpx;
+  padding: 30rpx;
+  box-shadow: 0 14rpx 40rpx rgba(139, 92, 55, 0.10);
+  animation: fadeUp 0.75s ease-out 0.34s both;
+}
+
+.cover-card-title {
+  font-size: 34rpx;
+  font-weight: 950;
+  color: #4A3A32;
+}
+
+.cover-card-desc {
+  margin-top: 10rpx;
+  font-size: 25rpx;
+  color: #8D7B6E;
+  line-height: 1.6;
+}
+
+.enter-yard-card {
+  margin-top: 24rpx;
+  border-radius: 30rpx;
+  padding: 24rpx;
+  background: linear-gradient(145deg, #E7F4E8, #FFF8EA);
+  border: 2rpx solid #CFE8C9;
+}
+
+.enter-yard-title {
+  font-size: 28rpx;
+  font-weight: 950;
+  color: #3F6B43;
+}
+
+.enter-yard-desc {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #6D7B63;
+  line-height: 1.55;
+}
+
+.enter-yard-btn {
+  margin-top: 18rpx;
+  border-radius: 999rpx;
+  padding: 20rpx;
+  text-align: center;
+  color: #FFFFFF;
+  background: #6EAA72;
+  font-size: 27rpx;
+  font-weight: 950;
+}
+
+.cover-btn {
+  margin-top: 24rpx;
+  border-radius: 34rpx;
+  padding: 28rpx;
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.cover-btn.primary {
+  background: linear-gradient(145deg, #FFE2BF, #FFF1DD);
+  border: 2rpx solid #FFE0BC;
+}
+
+.cover-btn.secondary {
+  background: linear-gradient(145deg, #F2EDFF, #FFF7EE);
+  border: 2rpx solid #E9DFFF;
+}
+
+.btn-icon {
+  width: 82rpx;
+  height: 82rpx;
+  border-radius: 30rpx;
+  background: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42rpx;
+}
+
+.btn-title {
+  font-size: 32rpx;
+  font-weight: 950;
+  color: #4A3A32;
+}
+
+.btn-desc {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #8D6F5A;
+}
+
+/* 小可颂草地动画 */
+.mascot-yard {
+  position: relative;
+  height: 150rpx;
+  margin-top: 26rpx;
+  overflow: hidden;
+  border-radius: 36rpx;
+}
+
+/* 草地 */
+.grass {
+  position: absolute;
+  bottom: 22rpx;
+  height: 22rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #BBD99D, #DDECB6, #B9D698);
+  opacity: 0.9;
+}
+
+.grass-left {
+  left: 40rpx;
+  width: 180rpx;
+  animation: grassBreath 3.2s ease-in-out infinite;
+}
+
+.grass-middle {
+  left: 200rpx;
+  width: 240rpx;
+  animation: grassBreath 3.4s ease-in-out 0.3s infinite;
+}
+
+.grass-right {
+  right: 42rpx;
+  width: 170rpx;
+  animation: grassBreath 3.5s ease-in-out 0.6s infinite;
+}
+
+/* 左边小可颂：从草里轻轻探头 */
+.peek-croissant {
+  position: absolute;
+  left: 92rpx;
+  bottom: 30rpx;
+  font-size: 58rpx;
+  line-height: 1;
+  transform-origin: center bottom;
+  animation-name: croissantPeekSoft;
+  animation-duration: 3.8s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  z-index: 2;
+}
+
+/* 右边小可颂：小范围慢慢走动 */
+.walking-track {
+  position: absolute;
+  left: 330rpx;
+  bottom: 32rpx;
+  width: 210rpx;
+  height: 90rpx;
+  overflow: visible;
+}
+
+.walk-croissant {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: 58rpx;
+  line-height: 1;
+  transform-origin: center bottom;
+  animation-name: croissantWalkSoft;
+  animation-duration: 5.2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  z-index: 2;
+}
+
+/* 星星 */
+.sparkle {
+  position: absolute;
+  color: #F2A66F;
+  font-size: 24rpx;
+  opacity: 0.55;
+  z-index: 3;
+  animation-name: sparkleBlink;
+  animation-duration: 2.6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.sparkle-one {
+  left: 54rpx;
+  top: 18rpx;
+}
+
+.sparkle-two {
+  left: 360rpx;
+  top: 34rpx;
+  color: #FFD36E;
+  animation-delay: 0.4s;
+}
+
+.sparkle-three {
+  right: 72rpx;
+  top: 24rpx;
+  animation-delay: 0.8s;
+}
+
+/* 返回 */
+.top-back {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+  color: #D9855B;
+  font-size: 28rpx;
+  font-weight: 950;
+}
+
+.pending-card {
+  margin-top: 180rpx;
+  background: rgba(255, 253, 249, 0.92);
+  border-radius: 42rpx;
+  padding: 46rpx 34rpx;
+  border: 2rpx solid #F3D5B8;
+  box-shadow: 0 16rpx 44rpx rgba(139, 92, 55, 0.12);
+  text-align: center;
+}
+
+.pending-icon {
+  font-size: 72rpx;
+  line-height: 1;
+}
+
+.pending-title {
+  margin-top: 22rpx;
+  font-size: 40rpx;
+  font-weight: 950;
+  color: #4A3A32;
+}
+
+.pending-desc {
+  margin-top: 16rpx;
+  font-size: 27rpx;
+  line-height: 1.7;
+  color: #8D6F5A;
+}
+
+.secondary-action {
+  margin-top: 32rpx;
+  border-radius: 999rpx;
+  padding: 22rpx;
+  background: #FFF3E4;
+  color: #D9855B;
+  font-size: 28rpx;
+  font-weight: 950;
+}
+
+/* 创建 / 加入通用头部 */
 .setup-hero {
   background: linear-gradient(145deg, #FFF1DD, #FFE4C6);
   border-radius: 38rpx;
@@ -5,39 +310,77 @@
   margin-bottom: 24rpx;
   border: 2rpx solid #FFE5CA;
 }
+
 .setup-title {
   font-size: 42rpx;
   font-weight: 950;
   color: #4A3A32;
 }
+
 .setup-sub {
   margin-top: 12rpx;
   font-size: 26rpx;
   color: #8D6F5A;
   line-height: 1.6;
 }
+
+/* 表单卡片 */
+.card {
+  background: #FFFFFF;
+  border-radius: 34rpx;
+  padding: 30rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 10rpx 30rpx rgba(139, 92, 55, 0.08);
+}
+
 .form-label {
   font-size: 30rpx;
   font-weight: 950;
   color: #4A3A32;
   margin-bottom: 16rpx;
 }
+
 .input,
 .date-picker {
-  background: #FFF9F1;
+  background: #FFFFFF;
+  border: 2rpx solid #F1D4B8;
   border-radius: 28rpx;
   padding: 24rpx;
   font-size: 28rpx;
   color: #4A3A32;
+  box-sizing: border-box;
+  min-height: 88rpx;
 }
+
+.join-code-input {
+  background: #FFFFFF;
+  border: 2rpx solid #E7C6A9;
+  text-align: center;
+  font-size: 38rpx;
+  font-weight: 950;
+  letter-spacing: 6rpx;
+  color: #4A3A32;
+  min-height: 96rpx;
+}
+
 .margin-top {
   margin-top: 26rpx;
 }
+
+.tip-text {
+  margin-top: 12rpx;
+  color: #9E735C;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+/* 父母身份选择 */
 .relation-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16rpx;
 }
+
 .relation {
   height: 82rpx;
   border-radius: 41rpx;
@@ -49,14 +392,138 @@
   align-items: center;
   justify-content: center;
 }
+
 .relation.active {
   background: #F2A66F;
   color: #FFFFFF;
 }
 
-.tip-text {
-  margin-top: 10rpx;
-  color: #9E735C;
-  font-size: 24rpx;
+/* 找到小院提示 */
+.found-space {
+  margin-top: 18rpx;
+  background: #FFF0E2;
+  color: #D9855B;
+  border-radius: 24rpx;
+  padding: 18rpx 20rpx;
+  font-size: 26rpx;
+  font-weight: 900;
   line-height: 1.5;
+}
+
+/* 主按钮 */
+.primary-btn {
+  height: 92rpx;
+  border-radius: 46rpx;
+  background: #F2A66F;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18rpx;
+  box-shadow: 0 14rpx 32rpx rgba(242, 166, 111, 0.28);
+}
+
+/* 入场动画 */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(28rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 插画轻微浮动 */
+@keyframes softFloat {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8rpx);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* 草地轻微呼吸 */
+@keyframes grassBreath {
+  0% {
+    transform: scaleX(1) scaleY(1);
+  }
+  50% {
+    transform: scaleX(1.02) scaleY(1.05);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+/* 左边小可颂：探头，但不突然消失 */
+@keyframes croissantPeekSoft {
+  0% {
+    transform: translateY(18rpx) rotate(-4deg) scale(0.96);
+    opacity: 0.86;
+  }
+  25% {
+    transform: translateY(2rpx) rotate(-2deg) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-4rpx) rotate(3deg) scale(1.03);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(2rpx) rotate(-2deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(18rpx) rotate(-4deg) scale(0.96);
+    opacity: 0.86;
+  }
+}
+
+/* 右边小可颂：只走两三步，再慢慢回来 */
+@keyframes croissantWalkSoft {
+  0% {
+    transform: translateX(0) translateY(0) rotate(-3deg);
+  }
+  16% {
+    transform: translateX(26rpx) translateY(-4rpx) rotate(3deg);
+  }
+  32% {
+    transform: translateX(52rpx) translateY(0) rotate(-2deg);
+  }
+  48% {
+    transform: translateX(78rpx) translateY(-4rpx) rotate(3deg);
+  }
+  64% {
+    transform: translateX(52rpx) translateY(0) rotate(-2deg);
+  }
+  82% {
+    transform: translateX(26rpx) translateY(-3rpx) rotate(2deg);
+  }
+  100% {
+    transform: translateX(0) translateY(0) rotate(-3deg);
+  }
+}
+
+/* 星星轻轻闪 */
+@keyframes sparkleBlink {
+  0% {
+    opacity: 0.22;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0.22;
+    transform: scale(0.85);
+  }
 }

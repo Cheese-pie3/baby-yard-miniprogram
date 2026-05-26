@@ -1,6 +1,6 @@
 <view class="container">
   <view class="publish-hero">
-    <view class="publish-title">记录可颂的新瞬间</view>
+    <view class="publish-title">记录{{babyName}}的新瞬间</view>
     <view class="publish-sub">普通动态用于日常分享，纪念事件会长期沉淀，也可以同步到动态。</view>
   </view>
 
@@ -36,16 +36,17 @@
   <view class="media-preview" wx:if="{{mediaList.length > 0}}">
     <block wx:for="{{mediaList}}" wx:key="file_id">
       <view class="media-item">
-        <view class="media-icon">{{item.type === 'video' ? '视频' : '照片'}}</view>
-        <view class="media-label">{{item.label}} {{index + 1}}</view>
-        <view class="media-remove" data-index="{{index}}" bindtap="removeMedia">删除</view>
+        <image wx:if="{{item.type === 'image'}}" class="media-thumb" mode="aspectFill" src="{{item.previewUrl}}"></image>
+        <video wx:else class="media-thumb media-thumb-video" src="{{item.previewUrl}}" controls></video>
+        <view class="media-badge">{{item.type === 'video' ? '视频' : '照片'}}</view>
+        <view class="media-remove" data-index="{{index}}" catchtap="removeMedia">删除</view>
       </view>
     </block>
   </view>
 
-  <view class="card">
+  <view class="card" wx:if="{{currentRole !== 'family'}}">
     <view class="form-label">写一句成长记录</view>
-    <textarea class="textarea" placeholder="例如：今天可颂第一次很清楚地叫了妈妈" maxlength="200" value="{{content}}" bindinput="onInput"></textarea>
+    <textarea class="textarea" placeholder="例如：今天{{babyName}}第一次很清楚地叫了妈妈" maxlength="200" value="{{content}}" bindinput="onInput"></textarea>
   </view>
 
   <view class="card">
@@ -84,5 +85,5 @@
 
   <view class="rule-card">点赞和评论会跟随动态可见范围：谁能看到这条动态，谁就能看到对应评论。</view>
 
-  <view class="primary-btn" bindtap="submitPost">{{loading ? "发布中..." : "发布到可颂的小院"}}</view>
+  <view class="primary-btn" bindtap="submitPost">{{loading ? "发布中..." : "发布到" + babyName + "的小院"}}</view>
 </view>

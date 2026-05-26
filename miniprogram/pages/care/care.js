@@ -99,6 +99,7 @@ function getFormConfig(type) {
 
 Page({
   data: {
+    babyName: '宝宝',
     currentRole: 'parent',
     roleText: '父母',
     canViewExpense: true,
@@ -123,11 +124,7 @@ Page({
       { icon: '📚', name: '学习', desc: '内容 / 时长' },
       { icon: '➕', name: '自定义', desc: '父母自定义类型' }
     ],
-    supplies: [
-      { id: 'demo_milk', icon: '🍼', name: '奶粉', stock: '2 罐', unitPrice: '268.00', stockValue: '536.00', days: '预计 8 天', status: '示例', isDemo: true },
-      { id: 'demo_diaper', icon: '🧷', name: '尿不湿', stock: '34 片', unitPrice: '2.20', stockValue: '74.80', days: '预计 5 天', status: '示例', isDemo: true },
-      { id: 'demo_wipes', icon: '🧻', name: '湿巾', stock: '3 包', unitPrice: '4.13', stockValue: '12.40', days: '库存充足', status: '示例', isDemo: true }
-    ],
+    supplies: [],
     purchaseRecords: [],
     records: [],
     careFormVisible: false,
@@ -139,8 +136,8 @@ Page({
     activeFormConfig: {},
     dynamicForm: {},
     customCareType: { name: '', icon: '⭐', unit: '分钟' },
-    supplyForm: { name: '奶粉', icon: '🍼', quantity: '2', unit: '罐', unitPrice: '268', stockValue: '536.00', estimatedDays: '8', status: '本周补货' },
-    purchaseForm: { itemName: '尿不湿', quantity: '2', unit: '包', unitPrice: '89.9', totalPrice: '179.8', buyerName: '妈妈', purchaseDate: todayMonth() + '-23', note: '' }
+    supplyForm: { name: '', icon: '📦', quantity: '', unit: '', unitPrice: '', stockValue: '', estimatedDays: '', status: '' },
+    purchaseForm: { itemName: '', quantity: '', unit: '', unitPrice: '', totalPrice: '', buyerName: '', purchaseDate: todayMonth() + '-01', note: '' }
   },
 
   onLoad() {
@@ -153,7 +150,7 @@ Page({
 
   syncRoleAndSpace() {
     const role = app.globalData.currentRole || 'parent'
-    this.setData({ currentRole: role, roleText: app.globalData.roleText || '父母', canViewExpense: role === 'parent' })
+    this.setData({ babyName: app.globalData.babyName || '宝宝', currentRole: role, roleText: app.globalData.roleText || '父母', canViewExpense: role === 'parent' })
     this.recalculateExpenseStats()
     const spaceId = currentSpaceId()
     cloudApi.getMyRole({ space_id: spaceId }).then(res => {
@@ -169,6 +166,15 @@ Page({
         app.globalData.currentRelation = res.relation || (res.member && res.member.relation) || roleText(nextRole)
         app.globalData.roleText = roleText(nextRole)
         this.setData({ currentRole: nextRole, roleText: app.globalData.roleText, canViewExpense: nextRole === 'parent' })
+      }
+      if (spaceId) {
+        cloudApi.getCurrentSpace({ space_id: spaceId }).then(spaceRes => {
+          if (spaceRes.ok && spaceRes.space) {
+            const babyName = spaceRes.space.baby_name || '宝宝'
+            app.globalData.babyName = babyName
+            this.setData({ babyName })
+          }
+        }).catch(() => {})
       }
       this.loadCareData()
     }).catch(err => {
@@ -188,8 +194,8 @@ Page({
     }).catch(err => console.warn('读取照护记录失败', err))
 
     cloudApi.listSupplies({ space_id: spaceId }).then(res => {
-      if (res.ok && res.supplies && res.supplies.length) {
-        const supplies = res.supplies.map(item => ({ id: item._id, icon: item.icon || itemIcon(item.name), name: item.name, stock: `${item.current_quantity || 0} ${item.unit || ''}`, unitPrice: money(item.unit_price || 0), stockValue: money(item.stock_value || 0), days: item.estimated_days ? `预计 ${item.estimated_days} 天` : '未设置', status: item.status || '正常', isDemo: false }))
+      if (res.ok) {
+        const supplies = (res.supplies || []).map(item => ({ id: item._id, icon: item.icon || itemIcon(item.name), name: item.name, stock: `${item.current_quantity || 0} ${item.unit || ''}`, unitPrice: money(item.unit_price || 0), stockValue: money(item.stock_value || 0), days: item.estimated_days ? `预计 ${item.estimated_days} 天` : '未设置', status: item.status || '正常', isDemo: false }))
         this.setData({ supplies })
         this.recalculateExpenseStats()
       }
@@ -279,7 +285,7 @@ Page({
     this.setData({ careTypes: list, customTypeVisible: false, customCareType: { name: '', icon: '⭐', unit: '分钟' } })
   },
 
-  openSupplyForm(e) { if (this.data.currentRole === 'family') return; this.setData({ supplyFormVisible: true, 'supplyForm.name': e.currentTarget.dataset.name || '奶粉' }) },
+  openSupplyForm(e) { if (this.data.currentRole === 'family') return; this.setData({ supplyFormVisible: true, 'supplyForm.name': e.currentTarget.dataset.name || '' }) },
   closeSupplyForm() { this.setData({ supplyFormVisible: false }) },
   onSupplyInput(e) {
     const field = e.currentTarget.dataset.field
