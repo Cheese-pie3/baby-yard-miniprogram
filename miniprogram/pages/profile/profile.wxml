@@ -20,6 +20,18 @@
     <view class="primary-btn" bindtap="copyInviteCode">复制邀请码</view>
   </view>
 
+  <view class="member-profile-card">
+    <view class="member-avatar-wrap" bindtap="chooseMemberAvatar">
+      <image wx:if="{{memberAvatarUrl}}" class="member-avatar-image" mode="aspectFill" src="{{memberAvatarUrl}}"></image>
+      <view wx:else class="member-avatar-text">{{memberAvatarText}}</view>
+      <view class="member-avatar-edit">{{savingMemberAvatar ? '保存中' : '更换'}}</view>
+    </view>
+    <view class="member-profile-main">
+      <view class="member-profile-title">我的小院头像</view>
+      <view class="member-profile-sub">{{memberRelation || role}} · 发布动态时展示</view>
+    </view>
+  </view>
+
   <view wx:if="{{editVisible}}" class="modal-mask">
     <view class="modal-card">
       <view class="modal-title">宝宝资料</view>

@@ -12,6 +12,7 @@
 .group-title { font-size: 32rpx; font-weight: 950; color: #4A3A32; margin: 10rpx 0 18rpx; }
 .member-card { background: #FFFFFF; border-radius: 32rpx; padding: 24rpx; margin-bottom: 16rpx; display: flex; align-items: center; box-shadow: 0 8rpx 24rpx rgba(139,92,55,.08); }
 .avatar { width: 76rpx; height: 76rpx; border-radius: 50%; background: #FFF0E2; color: #D9855B; display: flex; align-items: center; justify-content: center; font-size: 30rpx; font-weight: 950; margin-right: 18rpx; }
+.avatar-image { display: block; background: #FFF0E2; }
 .member-name { font-size: 30rpx; font-weight: 950; color: #4A3A32; }
 .member-desc { margin-top: 8rpx; font-size: 24rpx; color: #8D7B6E; line-height: 1.5; }
 .privacy-card { margin-top: 26rpx; background: #FFF0E2; border-radius: 30rpx; padding: 26rpx; }

@@ -43,11 +43,22 @@
 
   <block wx:for="{{posts}}" wx:key="id">
     <view class="post-card">
-      <view class="post-header"><view><view class="post-title"><text wx:if="{{item.isMilestone}}">重点纪念 · </text>{{item.title}}</view><view class="post-time">{{item.time}}</view></view><view class="visibility-tag">{{item.visibility}}</view></view>
-      <view wx:if="{{item.hasMedia}}" class="media-display">
-        <view class="media-display-item">
-          <image wx:if="{{item.isImage}}" class="media-image" mode="aspectFill" src="{{item.mediaUrl}}"></image>
-          <video wx:elif="{{item.isVideo}}" class="media-video" src="{{item.mediaUrl}}" poster="{{item.coverUrl}}" controls object-fit="cover"></video>
+      <view class="post-header">
+        <view class="post-author">
+          <image wx:if="{{item.authorAvatarUrl}}" class="post-author-avatar" mode="aspectFill" src="{{item.authorAvatarUrl}}"></image>
+          <view wx:else class="post-author-avatar text-avatar">{{item.authorAvatarText}}</view>
+          <view class="post-author-main">
+            <view class="post-author-name">{{item.authorName}}</view>
+            <view class="post-time">{{item.time}} · {{item.authorRole}}</view>
+          </view>
+        </view>
+        <view class="visibility-tag">{{item.visibility}}</view>
+      </view>
+      <view class="post-title"><text wx:if="{{item.isMilestone}}">重点纪念 · </text>{{item.title}}</view>
+      <view wx:if="{{item.hasMedia}}" class="media-display {{item.mediaGridClass}}">
+        <view wx:for="{{item.displayMedia}}" wx:key="id" wx:for-item="media" class="media-display-item">
+          <image wx:if="{{media.isImage}}" class="media-image" mode="aspectFill" src="{{media.url}}"></image>
+          <video wx:elif="{{media.isVideo}}" class="media-video" src="{{media.url}}" poster="{{media.coverUrl}}" controls object-fit="cover"></video>
           <view wx:else class="video-placeholder">媒体已上传</view>
         </view>
       </view>
@@ -68,7 +79,7 @@
           </view>
         </block>
       </view>
-      <view class="comment-input-row"><input class="comment-input" placeholder="给{{babyName}}留一句话" value="{{commentInputs[item.id]}}" data-id="{{item.id}}" bindinput="onCommentInput" /><view class="comment-send" data-id="{{item.id}}" bindtap="submitComment">发送</view></view>
+      <view class="comment-input-row"><input class="comment-input" placeholder="给{{babyName}}留一句话" value="{{commentInputs[item.id]}}" data-id="{{item.id}}" bindinput="onCommentInput" /><view class="comment-send {{commentSubmitting[item.id] ? 'disabled' : ''}}" data-id="{{item.id}}" bindtap="submitComment">{{commentSubmitting[item.id] ? '发送中' : '发送'}}</view></view>
     </view>
   </block>
 </view>

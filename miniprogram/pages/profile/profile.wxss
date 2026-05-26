@@ -12,6 +12,14 @@
 .invite-card { background: #FFFFFF; border-radius: 34rpx; padding: 28rpx; margin-bottom: 24rpx; box-shadow: 0 8rpx 24rpx rgba(139,92,55,.08); }
 .invite-title { font-size: 30rpx; font-weight: 950; color: #4A3A32; }
 .invite-code { margin: 20rpx 0; padding: 22rpx; border-radius: 24rpx; background: #FFF0E2; color: #D9855B; font-size: 34rpx; font-weight: 950; text-align: center; letter-spacing: 2rpx; word-break: break-all; overflow-wrap: anywhere; line-height: 1.35; }
+.member-profile-card { background: #FFFFFF; border-radius: 34rpx; padding: 26rpx; margin-bottom: 24rpx; box-shadow: 0 8rpx 24rpx rgba(139,92,55,.08); display: flex; align-items: center; gap: 20rpx; }
+.member-avatar-wrap { width: 104rpx; height: 104rpx; border-radius: 50%; background: #FFF0E2; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.member-avatar-image { width: 104rpx; height: 104rpx; border-radius: 50%; display: block; }
+.member-avatar-text { color: #D9855B; font-size: 36rpx; font-weight: 950; }
+.member-avatar-edit { position: absolute; right: -10rpx; bottom: -4rpx; background: #D9855B; color: #FFFFFF; border-radius: 999rpx; padding: 5rpx 10rpx; font-size: 19rpx; font-weight: 900; }
+.member-profile-main { flex: 1; min-width: 0; }
+.member-profile-title { font-size: 30rpx; font-weight: 950; color: #4A3A32; }
+.member-profile-sub { margin-top: 8rpx; color: #8D7B6E; font-size: 24rpx; line-height: 1.45; }
 .modal-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(74, 58, 50, 0.36); z-index: 20; display: flex; align-items: flex-end; padding: 28rpx; box-sizing: border-box; }
 .modal-card { width: 100%; background: #FFFFFF; border-radius: 34rpx; padding: 30rpx; box-sizing: border-box; box-shadow: 0 16rpx 42rpx rgba(74,58,50,.18); }
 .modal-title { font-size: 34rpx; font-weight: 950; color: #4A3A32; margin-bottom: 24rpx; }

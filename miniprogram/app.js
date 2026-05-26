@@ -6,6 +6,7 @@ App({
     currentRole: 'visitor',
     currentSide: 'none',
     currentRelation: '',
+    memberAvatarUrl: '',
     roleText: '访客',
     envId: 'cloud1-d7gq72rjv1d435283',
     user: null,

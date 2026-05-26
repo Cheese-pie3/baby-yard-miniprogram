@@ -137,7 +137,7 @@
       </block>
       <view class="modal-actions">
         <view class="cancel-btn" bindtap="closeCareForm">取消</view>
-        <view class="save-btn" bindtap="saveCareRecord">保存</view>
+        <view class="save-btn {{savingCare ? 'disabled' : ''}}" bindtap="saveCareRecord">{{savingCare ? '保存中...' : '保存'}}</view>
       </view>
     </view>
   </view>
@@ -179,7 +179,7 @@
       <input class="input" value="{{supplyForm.status}}" data-field="status" bindinput="onSupplyInput" />
       <view class="modal-actions">
         <view class="cancel-btn" bindtap="closeSupplyForm">取消</view>
-        <view class="save-btn" bindtap="saveSupply">保存</view>
+        <view class="save-btn {{savingSupply ? 'disabled' : ''}}" bindtap="saveSupply">{{savingSupply ? '保存中...' : '保存'}}</view>
       </view>
     </view>
   </view>
@@ -205,7 +205,7 @@
       <textarea class="textarea" value="{{purchaseForm.note}}" data-field="note" bindinput="onPurchaseInput"></textarea>
       <view class="modal-actions">
         <view class="cancel-btn" bindtap="closePurchaseForm">取消</view>
-        <view class="save-btn" bindtap="savePurchaseRecord">保存</view>
+        <view class="save-btn {{savingPurchase ? 'disabled' : ''}}" bindtap="savePurchaseRecord">{{savingPurchase ? '保存中...' : '保存'}}</view>
       </view>
     </view>
   </view>

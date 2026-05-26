@@ -29,6 +29,7 @@ function visibilityText(value) {
 async function withMediaURLs(posts) {
   const fileIds = []
   posts.forEach(post => {
+    if (post.created_by_avatar_url) fileIds.push(post.created_by_avatar_url)
     ;(post.media_files || []).forEach(file => {
       if (file.file_id) fileIds.push(file.file_id)
       if (file.cover) fileIds.push(file.cover)
@@ -45,6 +46,7 @@ async function withMediaURLs(posts) {
 
   return posts.map(post => ({
     ...post,
+    created_by_avatar_url: urlMap[post.created_by_avatar_url] || post.created_by_avatar_url || '',
     media_files: (post.media_files || []).map(file => ({
       ...file,
       url: urlMap[file.file_id] || file.url || file.file_id,
@@ -67,6 +69,13 @@ exports.main = async (event, context) => {
   const res = await db.collection('posts').where(where).orderBy('created_at', 'desc').limit(50).get()
   const visible = res.data.filter(post => canViewPost(member, post))
   const posts = []
+  const authorOpenids = [...new Set(visible.map(post => post.created_by_openid).filter(Boolean))]
+  const authorMap = {}
+
+  for (const authorOpenid of authorOpenids) {
+    const authorRes = await db.collection('space_members').where({ space_id: spaceId, openid: authorOpenid, status: 'active' }).limit(1).get()
+    if (authorRes.data[0]) authorMap[authorOpenid] = authorRes.data[0]
+  }
 
   for (const item of visible) {
     const commentsRes = await db.collection('comments').where({ post_id: item._id }).orderBy('created_at', 'asc').limit(20).get()
@@ -74,6 +83,9 @@ exports.main = async (event, context) => {
     const myLike = likesRes.data.find(x => x.openid === openid)
     posts.push({
       ...item,
+      created_by_relation: item.created_by_relation || (authorMap[item.created_by_openid] && authorMap[item.created_by_openid].relation) || '家人',
+      created_by_role: item.created_by_role || (authorMap[item.created_by_openid] && authorMap[item.created_by_openid].role) || 'family',
+      created_by_avatar_url: item.created_by_avatar_url || (authorMap[item.created_by_openid] && authorMap[item.created_by_openid].avatar_url) || '',
       visibility_text: visibilityText(item.visibility),
       comment_rule: '评论跟随动态可见范围',
       comments: commentsRes.data,

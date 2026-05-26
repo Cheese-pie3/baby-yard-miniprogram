@@ -21,6 +21,10 @@ Page({
     role: '父母',
     currentRole: 'visitor',
     avatarUrl: '',
+    memberAvatarUrl: '',
+    memberAvatarText: '家',
+    memberRelation: '',
+    savingMemberAvatar: false,
     editVisible: false,
     savingProfile: false,
     editForm: {
@@ -36,7 +40,35 @@ Page({
       role: app.globalData.roleText || '父母',
       avatarUrl: wx.getStorageSync('babyAvatarUrl') || app.globalData.babyAvatarUrl || ''
     })
+    this.syncRole()
     this.loadCurrentSpace()
+  },
+
+  syncRole() {
+    const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
+    if (!spaceId) return
+    cloudApi.getMyRole({ space_id: spaceId }).then(res => {
+      if (res && res.ok && !res.need_join) {
+        const role = res.role || 'family'
+        const roleText = role === 'parent' ? '父母' : (role === 'caregiver' ? '育儿嫂' : '家人')
+        const relation = res.relation || (res.member && res.member.relation) || roleText
+        const memberAvatarUrl = res.member && res.member.avatar_url ? res.member.avatar_url : ''
+        app.globalData.currentRole = role
+        app.globalData.currentSide = res.side || 'both'
+        app.globalData.currentRelation = relation
+        app.globalData.roleText = roleText
+        app.globalData.memberAvatarUrl = memberAvatarUrl
+        this.setData({
+          currentRole: role,
+          role: roleText,
+          memberRelation: relation,
+          memberAvatarText: String(relation || roleText || '家').slice(0, 1),
+          memberAvatarUrl
+        })
+      }
+    }).catch(err => {
+      console.warn('sync profile role failed', err)
+    })
   },
 
   loadCurrentSpace() {
@@ -163,6 +195,36 @@ Page({
       wx.showToast({ title: '头像已更新', icon: 'success' })
     }).catch(() => {
       wx.showToast({ title: '已更换本地预览', icon: 'none' })
+    })
+  },
+
+  chooseMemberAvatar() {
+    const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
+    if (!spaceId) { wx.showToast({ title: '请先加入小院', icon: 'none' }); return }
+    wx.chooseMedia({ count: 1, mediaType: ['image'], sourceType: ['album', 'camera'] }).then(res => {
+      const file = res.tempFiles && res.tempFiles[0]
+      if (!file) return
+      this.setData({ memberAvatarUrl: file.tempFilePath, savingMemberAvatar: true })
+      this.uploadMemberAvatar(file.tempFilePath)
+    }).catch(() => {})
+  },
+
+  uploadMemberAvatar(filePath) {
+    const spaceId = app.globalData.currentSpaceId || wx.getStorageSync('currentSpaceId') || ''
+    if (!wx.cloud || !filePath || !spaceId) return
+    const ext = filePath.split('.').pop() || 'jpg'
+    wx.cloud.uploadFile({ cloudPath: `baby-yard/member-avatar-${Date.now()}.${ext}`, filePath }).then(res => {
+      if (!res.fileID) throw new Error('missing fileID')
+      return cloudApi.updateMemberProfile({ space_id: spaceId, avatar_url: res.fileID }).then(profileRes => {
+        if (!profileRes.ok) throw new Error(profileRes.message || '保存失败')
+        this.setData({ memberAvatarUrl: res.fileID, savingMemberAvatar: false })
+        app.globalData.memberAvatarUrl = res.fileID
+        wx.showToast({ title: '头像已保存', icon: 'success' })
+      })
+    }).catch(err => {
+      console.warn('update member avatar failed', err)
+      this.setData({ savingMemberAvatar: false })
+      wx.showToast({ title: '头像保存失败', icon: 'none' })
     })
   },
 

@@ -52,6 +52,7 @@ exports.main = async (event, context) => {
     created_by_openid: openid,
     created_by_role: member.role || 'family',
     created_by_relation: member.relation || '',
+    created_by_avatar_url: member.avatar_url || '',
     created_at: now,
     created_at_text: '刚刚'
   }

@@ -26,7 +26,8 @@
       <view class="group-title">{{item.name}}</view>
       <block wx:for="{{item.members}}" wx:key="name" wx:for-item="member">
         <view class="member-card">
-          <view class="avatar">{{member.avatar}}</view>
+          <image wx:if="{{member.avatar_url}}" class="avatar avatar-image" mode="aspectFill" src="{{member.avatar_url}}"></image>
+          <view wx:else class="avatar">{{member.avatar}}</view>
           <view class="member-info">
             <view class="member-name">{{member.name}}</view>
             <view class="member-desc">{{member.role}} · {{member.desc}}</view>

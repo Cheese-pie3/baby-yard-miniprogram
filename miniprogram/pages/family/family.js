@@ -31,6 +31,7 @@ Page({
       app.globalData.currentSide = res.side || 'both'
       app.globalData.currentRelation = res.relation || (res.member && res.member.relation) || ''
       app.globalData.roleText = app.globalData.currentRole === 'parent' ? '父母' : (app.globalData.currentRole === 'caregiver' ? '育儿嫂' : '家人')
+      app.globalData.memberAvatarUrl = res.member && res.member.avatar_url ? res.member.avatar_url : ''
       this.setData({ currentRole: app.globalData.currentRole, roleText: app.globalData.roleText })
     }).catch(err => console.warn('同步身份失败', err))
   },

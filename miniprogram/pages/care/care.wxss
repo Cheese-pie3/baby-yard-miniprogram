@@ -119,6 +119,9 @@
   background: #F2A66F;
   color: #FFFFFF;
 }
+.save-btn.disabled {
+  opacity: .58;
+}
 
 .permission-card {
   background: #FFFFFF;

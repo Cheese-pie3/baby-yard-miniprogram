@@ -38,6 +38,31 @@ function avatarText(member) {
   return relation.slice(0, 1) || '家'
 }
 
+async function withAvatarURLs(groups) {
+  const fileIds = []
+  groups.forEach(group => {
+    ;(group.members || []).forEach(member => {
+      if (member.avatar_url) fileIds.push(member.avatar_url)
+    })
+  })
+  const uniqueIds = [...new Set(fileIds)]
+  if (!uniqueIds.length) return groups
+
+  const urlRes = await cloud.getTempFileURL({ fileList: uniqueIds })
+  const urlMap = {}
+  ;(urlRes.fileList || []).forEach(file => {
+    urlMap[file.fileID] = file.tempFileURL
+  })
+
+  return groups.map(group => ({
+    ...group,
+    members: (group.members || []).map(member => ({
+      ...member,
+      avatar_url: urlMap[member.avatar_url] || member.avatar_url || ''
+    }))
+  }))
+}
+
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext()
   const spaceId = event.space_id || ''
@@ -57,6 +82,7 @@ exports.main = async (event, context) => {
       id: member._id,
       name: member.relation || roleText(member.role),
       avatar: avatarText(member),
+      avatar_url: member.avatar_url || '',
       role: roleText(member.role),
       desc: member.role === 'parent' ? '可看全部内容、管理成员、确认加入申请' : '已通过申请加入宝宝小院',
       side: member.side || 'both'
@@ -68,5 +94,5 @@ exports.main = async (event, context) => {
     .filter(name => groupMap[name] && groupMap[name].length)
     .map(name => ({ name, members: groupMap[name] }))
 
-  return { ok: true, groups, viewer }
+  return { ok: true, groups: await withAvatarURLs(groups), viewer }
 }

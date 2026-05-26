@@ -131,6 +131,9 @@ Page({
     customTypeVisible: false,
     supplyFormVisible: false,
     purchaseFormVisible: false,
+    savingCare: false,
+    savingSupply: false,
+    savingPurchase: false,
     activeCareType: '',
     activeCareIcon: '',
     activeFormConfig: {},
@@ -165,6 +168,7 @@ Page({
         app.globalData.currentSide = res.side || 'both'
         app.globalData.currentRelation = res.relation || (res.member && res.member.relation) || roleText(nextRole)
         app.globalData.roleText = roleText(nextRole)
+        app.globalData.memberAvatarUrl = res.member && res.member.avatar_url ? res.member.avatar_url : ''
         this.setData({ currentRole: nextRole, roleText: app.globalData.roleText, canViewExpense: nextRole === 'parent' })
       }
       if (spaceId) {
@@ -267,12 +271,16 @@ Page({
     const recordedAt = form.recordedAt || form.startTime || new Date().toISOString()
     const spaceId = currentSpaceId()
     if (!spaceId) { wx.showToast({ title: '请先创建或加入小院', icon: 'none' }); return }
+    if (this.data.savingCare) return
+    this.setData({ savingCare: true })
     cloudApi.createCareRecord({ space_id: spaceId, type, icon: this.data.activeCareIcon, value, unit, note, recorded_by_name: recorder, recorded_at: recordedAt, extra_fields: form }).then(res => {
       if (!res.ok) { wx.showToast({ title: res.message || '保存失败', icon: 'none' }); return }
       const newRecord = { id: res.record_id, time: String(recordedAt).slice(11, 16) || '刚刚', type, icon: this.data.activeCareIcon, detail: note, recorder, createdAt: '刚刚' }
       this.setData({ careFormVisible: false, records: [newRecord, ...this.data.records] })
       wx.showToast({ title: '照护记录已保存', icon: 'success' })
-    }).catch(() => wx.showToast({ title: '云函数保存失败', icon: 'none' }))
+    }).catch(() => wx.showToast({ title: '云函数保存失败', icon: 'none' })).finally(() => {
+      this.setData({ savingCare: false })
+    })
   },
 
   closeCustomType() { this.setData({ customTypeVisible: false }) },
@@ -304,12 +312,16 @@ Page({
     const stockValue = money(Number(form.quantity || 0) * Number(form.unitPrice || 0))
     const spaceId = currentSpaceId()
     if (!spaceId) { wx.showToast({ title: '请先创建或加入小院', icon: 'none' }); return }
+    if (this.data.savingSupply) return
+    this.setData({ savingSupply: true })
     cloudApi.createSupply({ space_id: spaceId, name: form.name, icon: form.icon || itemIcon(form.name), current_quantity: Number(form.quantity || 0), unit: form.unit, unit_price: Number(form.unitPrice || 0), stock_value: Number(stockValue || 0), estimated_days: form.estimatedDays, status: form.status }).then(res => {
       if (!res.ok) { wx.showToast({ title: '保存失败', icon: 'none' }); return }
       const item = { id: res.supply_id || Date.now(), icon: form.icon || itemIcon(form.name), name: form.name, stock: `${form.quantity} ${form.unit}`, unitPrice: money(form.unitPrice), stockValue, days: form.estimatedDays ? `预计 ${form.estimatedDays} 天` : '未设置', status: form.status || '正常', isDemo: false }
       const realSupplies = this.data.supplies.filter(x => !x.isDemo)
       this.setData({ supplyFormVisible: false, supplies: [item, ...realSupplies] })
       this.recalculateExpenseStats()
+    }).catch(() => wx.showToast({ title: '云函数保存失败', icon: 'none' })).finally(() => {
+      this.setData({ savingSupply: false })
     })
   },
   deleteSupply(e) { this.deleteByCloud('deleteSupply', 'supply_id', e.currentTarget.dataset.id, 'supplies') },
@@ -332,11 +344,15 @@ Page({
     if (!form.itemName) { wx.showToast({ title: '请填写物品名称', icon: 'none' }); return }
     const spaceId = currentSpaceId()
     if (!spaceId) { wx.showToast({ title: '请先创建或加入小院', icon: 'none' }); return }
+    if (this.data.savingPurchase) return
+    this.setData({ savingPurchase: true })
     cloudApi.createPurchaseRecord({ space_id: spaceId, item_name: form.itemName, quantity: Number(form.quantity || 0), unit: form.unit, unit_price: Number(form.unitPrice || 0), total_price: Number(form.totalPrice || 0), buyer_name: form.buyerName, purchase_date: form.purchaseDate, note: form.note }).then(res => {
       if (!res.ok) { wx.showToast({ title: '保存失败', icon: 'none' }); return }
       const record = { id: res.purchase_id, icon: itemIcon(form.itemName), date: form.purchaseDate, dateLabel: String(form.purchaseDate || '').slice(5), item: form.itemName, amount: `${form.quantity} ${form.unit}`, price: `¥${form.totalPrice}`, buyer: form.buyerName }
       this.setData({ purchaseFormVisible: false, purchaseRecords: [record, ...this.data.purchaseRecords], selectedMonth: ym(form.purchaseDate), selectedMonthLabel: monthLabel(ym(form.purchaseDate)), monthNavState: this.getMonthNavState(ym(form.purchaseDate)) })
       this.recalculateExpenseStats()
+    }).catch(() => wx.showToast({ title: '云函数保存失败', icon: 'none' })).finally(() => {
+      this.setData({ savingPurchase: false })
     })
   },
   deleteCareRecord(e) { this.deleteByCloud('deleteCareRecord', 'record_id', e.currentTarget.dataset.id, 'records') },

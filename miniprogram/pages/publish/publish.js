@@ -1,5 +1,6 @@
 const cloudApi = require('../../utils/cloudApi')
 const app = getApp()
+const MAX_MEDIA_COUNT = 9
 const MAX_VIDEO_SIZE_MB = 50
 const MAX_VIDEO_SIZE = MAX_VIDEO_SIZE_MB * 1024 * 1024
 
@@ -91,7 +92,9 @@ Page({
       }
       app.globalData.currentRole = res.role || 'family'
       app.globalData.currentSide = res.side || 'both'
+      app.globalData.currentRelation = res.relation || (res.member && res.member.relation) || roleText(app.globalData.currentRole)
       app.globalData.roleText = roleText(app.globalData.currentRole)
+      app.globalData.memberAvatarUrl = res.member && res.member.avatar_url ? res.member.avatar_url : ''
       this.setData({ currentRole: app.globalData.currentRole })
       return res
     }).catch(err => {
@@ -137,8 +140,13 @@ Page({
 
   async chooseMedia() {
     try {
+      const remainingCount = MAX_MEDIA_COUNT - this.data.mediaList.length
+      if (remainingCount <= 0) {
+        wx.showToast({ title: `最多上传 ${MAX_MEDIA_COUNT} 个媒体`, icon: 'none' })
+        return
+      }
       const chooseRes = await wx.chooseMedia({
-        count: 9,
+        count: remainingCount,
         mediaType: ['image', 'video'],
         sourceType: ['album', 'camera'],
         maxDuration: 60
@@ -190,10 +198,12 @@ Page({
   },
 
   submitPost() {
+    if (this.data.loading) return
     this.syncRoleAndSpace().then(() => this.doSubmitPost())
   },
 
   doSubmitPost() {
+    if (this.data.loading) return
     const role = app.globalData.currentRole || 'visitor'
     if (role !== 'parent' && role !== 'family') {
       wx.showToast({ title: '当前身份不能发布动态', icon: 'none' })

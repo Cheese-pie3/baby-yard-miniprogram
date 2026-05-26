@@ -24,6 +24,7 @@ function submitJoinRequest(payload) { return call('submitJoinRequest', payload) 
 function listJoinRequests(payload) { return call('listJoinRequests', payload) }
 function reviewJoinRequest(payload) { return call('reviewJoinRequest', payload) }
 function listMembers(payload) { return call('listMembers', payload) }
+function updateMemberProfile(payload) { return call('updateMemberProfile', payload) }
 
 function createCareRecord(payload) { return call('createCareRecord', payload) }
 function listCareRecords(payload) { return call('listCareRecords', payload) }
@@ -53,6 +54,7 @@ module.exports = {
   listJoinRequests,
   reviewJoinRequest,
   listMembers,
+  updateMemberProfile,
   createCareRecord,
   listCareRecords,
   deleteCareRecord,

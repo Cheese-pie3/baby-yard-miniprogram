@@ -30,7 +30,7 @@
   <view class="upload-card" bindtap="chooseMedia">
     <view class="upload-icon">＋</view>
     <view class="upload-title">上传照片 / 视频</view>
-    <view class="upload-desc">纪念事件和普通动态都支持照片 / 视频</view>
+    <view class="upload-desc">最多 9 个，适合九宫格展示</view>
   </view>
 
   <view class="media-preview" wx:if="{{mediaList.length > 0}}">

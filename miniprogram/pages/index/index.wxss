@@ -24,8 +24,12 @@
 .timeline-title { display: flex; justify-content: space-between; align-items: center; }
 .timeline-tip { font-size: 22rpx; color: #9A8B7F; }
 .post-card { background: #FFFFFF; border-radius: 38rpx; padding: 28rpx; margin-bottom: 24rpx; box-shadow: 0 12rpx 30rpx rgba(139, 92, 55, 0.08); }
-.post-header { display: flex; justify-content: space-between; gap: 18rpx; margin-bottom: 18rpx; }
-.post-title { font-size: 32rpx; font-weight: 950; color: #4A3A32; }
+.post-header { display: flex; justify-content: space-between; gap: 18rpx; margin-bottom: 16rpx; align-items: flex-start; }
+.post-author { display: flex; align-items: center; gap: 14rpx; min-width: 0; flex: 1; }
+.post-author-avatar { width: 72rpx; height: 72rpx; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #FFF0E2; color: #D9855B; font-size: 28rpx; font-weight: 950; }
+.post-author-main { min-width: 0; }
+.post-author-name { font-size: 28rpx; font-weight: 950; color: #4A3A32; }
+.post-title { font-size: 32rpx; font-weight: 950; color: #4A3A32; margin-bottom: 18rpx; }
 .post-time { margin-top: 8rpx; font-size: 24rpx; color: #A69282; }
 .visibility-tag { flex-shrink: 0; height: 46rpx; line-height: 46rpx; padding: 0 16rpx; border-radius: 999rpx; background: #FFF0E2; color: #D9855B; font-size: 22rpx; font-weight: 850; }
 .photo-placeholder { height: 360rpx; background: linear-gradient(135deg, #FFF0E2, #FFF9F1); border-radius: 30rpx; color: #D9855B; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -41,17 +45,23 @@
 .join-action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; margin-top: 20rpx; }
 .join-btn { margin-top: 0; text-align: center; }
 .secondary-btn { background: #FFFFFF; color: #D9855B; border: 2rpx solid #F6C99F; border-radius: 999rpx; padding: 22rpx; font-size: 28rpx; font-weight: 950; }
-.media-display { display: grid; grid-template-columns: 1fr; gap: 14rpx; margin-top: 12rpx; }
-.media-display-item { min-height: 320rpx; border-radius: 30rpx; overflow: hidden; background: #FFF0E2; }
-.media-image { width: 100%; height: 360rpx; display: block; }
-.video-placeholder { height: 320rpx; display: flex; align-items: center; justify-content: center; color: #D9855B; font-size: 32rpx; font-weight: 950; }
-.media-video { width: 100%; height: 360rpx; display: block; }
+.media-display { display: grid; gap: 10rpx; margin-top: 12rpx; }
+.media-display.single { grid-template-columns: 1fr; }
+.media-display.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.media-display.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.media-display-item { border-radius: 22rpx; overflow: hidden; background: #FFF0E2; position: relative; }
+.media-display.single .media-display-item { height: 420rpx; border-radius: 30rpx; }
+.media-display.grid-2 .media-display-item { height: 300rpx; }
+.media-display.grid-3 .media-display-item { height: 194rpx; }
+.media-image, .media-video { width: 100%; height: 100%; display: block; }
+.video-placeholder { height: 100%; min-height: 194rpx; display: flex; align-items: center; justify-content: center; color: #D9855B; font-size: 28rpx; font-weight: 950; }
 .empty-card { background: #FFFFFF; border-radius: 32rpx; padding: 34rpx; margin-bottom: 24rpx; text-align: center; box-shadow: 0 8rpx 24rpx rgba(139, 92, 55, 0.08); }
 .empty-title { font-size: 30rpx; font-weight: 950; color: #4A3A32; }
 .empty-desc { margin-top: 10rpx; font-size: 25rpx; color: #8D7B6E; line-height: 1.55; }
 .comment-input-row { margin-top: 18rpx; display: flex; gap: 12rpx; align-items: center; }
 .comment-input { flex: 1; background: #FFF9F1; border-radius: 999rpx; padding: 18rpx 22rpx; font-size: 25rpx; color: #4A3A32; }
 .comment-send { background: #F2A66F; color: #FFFFFF; border-radius: 999rpx; padding: 18rpx 24rpx; font-size: 24rpx; font-weight: 950; }
+.comment-send.disabled { opacity: .58; }
 .comment-list { margin-top: 16rpx; background: #FFF8F0; border-radius: 24rpx; padding: 14rpx 18rpx; }
 .comment-item { font-size: 24rpx; color: #6E5A4E; line-height: 1.65; }
 .comment-name { color: #D9855B; font-weight: 900; }

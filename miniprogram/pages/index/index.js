@@ -21,6 +21,33 @@ function formatComment(item) {
   }
 }
 
+function mediaKey(media) {
+  return (media || []).map(item => `${item.type || ''}:${item.file_id || item.url || ''}:${item.cover || ''}`).join('|')
+}
+
+function commentsKey(comments) {
+  return (comments || []).map(item => `${item.id}:${item.content}:${item.nickname}`).join('|')
+}
+
+function mediaGridClass(count) {
+  if (count <= 1) return 'single'
+  if (count === 2 || count === 4) return 'grid-2'
+  return 'grid-3'
+}
+
+function normalizeMedia(file, index) {
+  const url = file.url || file.file_id || ''
+  const coverUrl = file.cover_url || file.cover || url
+  return {
+    ...file,
+    id: file.file_id || file.url || `${index}`,
+    url,
+    coverUrl,
+    isImage: file.type === 'image',
+    isVideo: file.type === 'video'
+  }
+}
+
 Page({
   data: {
     babyName: '宝宝',
@@ -35,10 +62,14 @@ Page({
     posts: [],
     isPostsEmpty: false,
     pendingRequestCount: 0,
-    commentInputs: {}
+    commentInputs: {},
+    commentSubmitting: {}
   },
 
   refreshTimer: null,
+  pendingLikes: {},
+  pendingLikeTimers: {},
+  commentLocks: {},
 
   onLoad(options) {
     if (options && options.space_id) {
@@ -64,6 +95,7 @@ Page({
 
   onUnload() {
     this.stopAutoRefresh()
+    this.clearPendingLikeTimers()
   },
 
   onPullDownRefresh() {
@@ -85,6 +117,13 @@ Page({
       clearInterval(this.refreshTimer)
       this.refreshTimer = null
     }
+  },
+
+  clearPendingLikeTimers() {
+    Object.keys(this.pendingLikeTimers || {}).forEach(id => {
+      clearTimeout(this.pendingLikeTimers[id])
+    })
+    this.pendingLikeTimers = {}
   },
 
   loadLocalBasics() {
@@ -132,6 +171,7 @@ Page({
       app.globalData.currentSide = res.side || 'both'
       app.globalData.currentRelation = res.relation || (res.member && res.member.relation) || roleText
       app.globalData.roleText = roleText
+      app.globalData.memberAvatarUrl = res.member && res.member.avatar_url ? res.member.avatar_url : ''
       this.setData({ currentRole: role, roleText, currentRelation: app.globalData.currentRelation, needJoin: false })
     }).catch(err => {
       console.warn('load role failed', err)
@@ -179,23 +219,38 @@ Page({
     })
   },
 
-  normalizePost(item) {
-    const media = item.media_files || []
+  normalizePost(item, previous) {
+    const nextMedia = item.media_files || []
+    const nextMediaKey = mediaKey(nextMedia)
+    const media = previous && previous.mediaKey === nextMediaKey ? previous.media : nextMedia
+    const displayMedia = media.slice(0, 9).map(normalizeMedia)
     const firstMedia = media[0] || null
-    const liked = !!item.liked
+    const id = item._id || item.id
+    const pendingLike = this.pendingLikes && this.pendingLikes[id]
+    const liked = pendingLike ? pendingLike.liked : !!item.liked
+    const likes = pendingLike ? pendingLike.likes : (item.like_count || item.likes || 0)
+    const comments = (item.comments || []).map(formatComment)
     return {
-      id: item._id || item.id,
+      id,
       title: item.title || `${this.data.babyName}的新动态`,
       time: item.created_at_text || item.time || '刚刚',
       visibility: item.visibility_text || item.visibility || '双方家庭可见',
+      authorName: item.created_by_relation || item.author_name || '家人',
+      authorRole: roleUtil.getRoleText(item.created_by_role || 'family'),
+      authorAvatarUrl: item.created_by_avatar_url || '',
+      authorAvatarText: String(item.created_by_relation || item.author_name || '家').slice(0, 1),
       text: item.content || item.text || '',
-      likes: item.like_count || item.likes || 0,
+      likes,
       liked,
       likeText: liked ? '❤️ 已赞' : '🤍 点赞',
-      comments: (item.comments || []).map(formatComment),
-      commentCount: (item.comments || []).length,
-      hasMedia: media.length > 0,
+      comments,
+      commentCount: comments.length,
+      hasMedia: displayMedia.length > 0,
       media,
+      displayMedia,
+      mediaCount: displayMedia.length,
+      mediaGridClass: mediaGridClass(displayMedia.length),
+      mediaKey: nextMediaKey,
       firstMedia,
       isImage: firstMedia && firstMedia.type === 'image',
       isVideo: firstMedia && firstMedia.type === 'video',
@@ -203,6 +258,27 @@ Page({
       coverUrl: firstMedia && (firstMedia.cover_url || firstMedia.cover || firstMedia.url || firstMedia.file_id),
       isMilestone: item.type === 'milestone'
     }
+  },
+
+  postsChanged(nextPosts) {
+    const currentPosts = this.data.posts || []
+    if (currentPosts.length !== nextPosts.length) return true
+    return nextPosts.some((post, index) => {
+      const current = currentPosts[index]
+      if (!current || current.id !== post.id) return true
+      return current.title !== post.title ||
+        current.time !== post.time ||
+        current.visibility !== post.visibility ||
+        current.authorName !== post.authorName ||
+        current.authorRole !== post.authorRole ||
+        current.authorAvatarUrl !== post.authorAvatarUrl ||
+        current.text !== post.text ||
+        current.likes !== post.likes ||
+        current.liked !== post.liked ||
+        current.commentCount !== post.commentCount ||
+        current.mediaKey !== post.mediaKey ||
+        commentsKey(current.comments) !== commentsKey(post.comments)
+    })
   },
 
   loadPosts(silent = false) {
@@ -213,7 +289,10 @@ Page({
     }
     return cloudApi.listPosts({ space_id: spaceId, onlyTimeline: true }).then(res => {
       if (!res.ok) return
-      const posts = (res.posts || []).map(item => this.normalizePost(item))
+      const previousById = {}
+      ;(this.data.posts || []).forEach(post => { previousById[post.id] = post })
+      const posts = (res.posts || []).map(item => this.normalizePost(item, previousById[item._id || item.id]))
+      if (!this.postsChanged(posts) && this.data.isPostsEmpty === (posts.length === 0)) return
       this.setData({ posts, isPostsEmpty: posts.length === 0 })
     }).catch(err => {
       if (!silent) console.warn('load posts failed', err)
@@ -246,8 +325,11 @@ Page({
   onCommentInput(e) { this.setData({ [`commentInputs.${e.currentTarget.dataset.id}`]: e.detail.value }) },
   submitComment(e) {
     const postId = e.currentTarget.dataset.id
-    const content = this.data.commentInputs[postId]
+    if (this.commentLocks[postId]) return
+    const content = String(this.data.commentInputs[postId] || '').trim()
     if (!content) { wx.showToast({ title: '请输入评论', icon: 'none' }); return }
+    this.commentLocks[postId] = true
+    this.setData({ [`commentSubmitting.${postId}`]: true })
     const postIndex = this.data.posts.findIndex(item => item.id === postId)
     const nickname = this.data.currentRelation || app.globalData.currentRelation || this.data.roleText
     cloudApi.createComment({ post_id: postId, content, nickname }).then(res => {
@@ -263,7 +345,10 @@ Page({
       } else {
         this.loadPosts()
       }
-    }).catch(() => wx.showToast({ title: '云函数失败', icon: 'none' }))
+    }).catch(() => wx.showToast({ title: '云函数失败', icon: 'none' })).finally(() => {
+      delete this.commentLocks[postId]
+      this.setData({ [`commentSubmitting.${postId}`]: false })
+    })
   },
   toggleLike(e) {
     const postId = e.currentTarget.dataset.id
@@ -272,6 +357,8 @@ Page({
     const current = this.data.posts[index]
     const nextLiked = !current.liked
     const nextLikes = nextLiked ? (current.likes || 0) + 1 : Math.max(0, (current.likes || 0) - 1)
+    if (this.pendingLikeTimers[postId]) clearTimeout(this.pendingLikeTimers[postId])
+    this.pendingLikes[postId] = { liked: nextLiked, likes: nextLikes }
     this.setData({
       [`posts[${index}].liked`]: nextLiked,
       [`posts[${index}].likes`]: nextLikes,
@@ -280,9 +367,20 @@ Page({
     cloudApi.toggleLike({ post_id: postId }).then(res => {
       if (!res.ok) throw new Error(res.message || '操作失败')
       if (typeof res.like_count === 'number') {
+        this.pendingLikes[postId] = { liked: nextLiked, likes: res.like_count }
         this.setData({ [`posts[${index}].likes`]: res.like_count })
       }
+      this.pendingLikeTimers[postId] = setTimeout(() => {
+        delete this.pendingLikes[postId]
+        delete this.pendingLikeTimers[postId]
+        this.loadPosts(true)
+      }, 2500)
     }).catch(() => {
+      delete this.pendingLikes[postId]
+      if (this.pendingLikeTimers[postId]) {
+        clearTimeout(this.pendingLikeTimers[postId])
+        delete this.pendingLikeTimers[postId]
+      }
       this.setData({
         [`posts[${index}].liked`]: current.liked,
         [`posts[${index}].likes`]: current.likes || 0,
